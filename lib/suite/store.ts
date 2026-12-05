@@ -19,6 +19,17 @@ export interface ReportTable {
   rows: (string | number)[][]
 }
 
+export interface ReportSection {
+  id: string
+  title: string
+  headline?: string
+  metrics?: { label: string; value: string | number }[]
+  highlights?: string[]
+  tables?: ReportTable[]
+  ai?: { text: string; source?: string }
+  updatedAt?: string
+}
+
 export interface ModuleResult {
   moduleId: ModuleId
   status: "in-progress" | "completed"
@@ -30,6 +41,7 @@ export interface ModuleResult {
   highlights?: string[]
   tables?: ReportTable[]
   ai?: { text: string; source?: string }
+  sections?: ReportSection[]
 }
 
 interface SuiteState {
@@ -126,9 +138,14 @@ export function signOut(wipe = false) {
   }
 }
 
-export function reportResult(moduleId: ModuleId, r: Omit<ModuleResult, "moduleId" | "updatedAt" | "status"> & { status?: ModuleResult["status"] }) {
+export function reportResult(
+  moduleId: ModuleId,
+  input: Omit<ModuleResult, "moduleId" | "updatedAt" | "status"> & { status?: ModuleResult["status"]; keepSections?: string[] },
+) {
+  const { keepSections, ...r } = input
   const s = read()
-  const prev = s.results[moduleId]
+  const prev0 = s.results[moduleId]
+  const prev = prev0 && keepSections ? { ...prev0, sections: prev0.sections?.filter((x) => keepSections.includes(x.id)) } : prev0
   const next: ModuleResult = {
     ...prev,
     ...r,
@@ -136,8 +153,42 @@ export function reportResult(moduleId: ModuleId, r: Omit<ModuleResult, "moduleId
     status: r.status ?? "completed",
     updatedAt: new Date().toISOString(),
     ai: r.ai ?? prev?.ai,
+    sections: mergeSections(prev?.sections, r.sections),
   }
   write({ ...s, results: { ...s.results, [moduleId]: next } })
+}
+
+function mergeSections(prev: ReportSection[] = [], next: ReportSection[] = []) {
+  const out = [...prev]
+  const now = new Date().toISOString()
+  for (const sec of next) {
+    const i = out.findIndex((x) => x.id === sec.id)
+    const merged = { ...(i >= 0 ? out[i] : {}), ...sec, ai: sec.ai ?? (i >= 0 ? out[i].ai : undefined), updatedAt: now }
+    if (i >= 0) out[i] = merged
+    else out.push(merged)
+  }
+  return out.length ? out : undefined
+}
+
+/** Add or update one section of a module's report without touching the rest. */
+export function reportSection(moduleId: ModuleId, section: ReportSection, order?: string[]) {
+  const s = read()
+  const prev = s.results[moduleId]
+  let sections = mergeSections(prev?.sections, [section]) ?? []
+  if (order) sections = [...sections].sort((a, b) => idx(order, a.id) - idx(order, b.id))
+  const next: ModuleResult = prev
+    ? { ...prev, sections, updatedAt: new Date().toISOString() }
+    : { moduleId, status: "in-progress", updatedAt: new Date().toISOString(), headline: `${section.title} recorded.`, sections }
+  write({ ...s, results: { ...s.results, [moduleId]: next } })
+}
+const idx = (order: string[], id: string) => {
+  const i = order.findIndex((o) => id === o || id.startsWith(o))
+  return i < 0 ? 999 : i
+}
+
+/** Attach AI text to one section. */
+export function attachSectionAI(moduleId: ModuleId, sectionId: string, title: string, text: string, source?: string) {
+  reportSection(moduleId, { id: sectionId, title, ai: { text, source } })
 }
 
 export function attachAI(moduleId: ModuleId, text: string, source?: string) {

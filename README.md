@@ -1,22 +1,36 @@
 # Strategy Simulation Suite
 
-Seven strategy simulators in one web app, with one sign-in, a live dashboard, an AI board memo and a professional PDF report.
+Eight strategy simulators in one web app, with one sign-in, a live dashboard, an AI board memo and a professional PDF report.
 Designed by Dr. Kamran Hameed, Director CETA, HSM, UMT.
 
 | # | Module | Framework | Built from repo |
 |---|--------|-----------|-----------------|
 | 1 | Vision & Mission Compass | Vision traits, 9 mission components | vision-compass |
 | 2 | PESTLE Radar | PESTLE | pestle-vision-ai |
-| 3 | Competitive Advantage Lab | RBV, Dynamic Capabilities, CAS | v0-simulator-documentation |
-| 4 | Value Chain Simulator | Porter's Value Chain | chain-evolve-game |
-| 5 | Strategic Position Analyzer | IFE, EFE, CPM | v0-strategic-analysis-app |
-| 6 | Strategy Matrix Lab | SWOT, IFE, EFE, CPM, BCG, SPACE, QSPM | matrix-guide-ai |
-| 7 | Strategic Thinking Simulator | Scan, complexity, decision, shock | v0-strategic-thinking-simulator |
+| 3 | 5C Situation Analysis | Customers, Context, Company, Collaborators, Competitors + launch simulation | new |
+| 4 | Competitive Advantage Lab | RBV, Dynamic Capabilities, CAS | v0-simulator-documentation |
+| 5 | Value Chain Simulator | Porter's Value Chain | chain-evolve-game |
+| 6 | Strategic Position Analyzer | IFE, EFE, CPM | v0-strategic-analysis-app |
+| 7 | Strategy Matrix Lab | SWOT, IFE, EFE, CPM, BCG, SPACE, QSPM | matrix-guide-ai |
+| 8 | Strategic Thinking Simulator | Scan, complexity, decision, shock | v0-strategic-thinking-simulator |
+
+## Case library
+
+`/cases` holds 13 one-page fictional cases, one per tool: Vision & Mission, PESTLE, 5C, RBV/DC/CAS, Value Chain, Strategic Thinking, SWOT, IFE, EFE, CPM, BCG, SPACE and QSPM.
+Each case has its own link (e.g. `/cases/ife`), a one-page PDF, and, where it applies, a **Load case data** button that fills the simulator.
+IFE, EFE, CPM and QSPM follow one company (Meher Textiles); the IFE, EFE and CPM cases also load into the Position Analyzer.
+Edit or add cases in `lib/suite/cases.ts`.
+
+## Reports
+
+- Every simulator: **Reports** menu (top bar) -> complete simulator report, or any single section.
+- Section buttons also appear inside the simulators (e.g. each Matrix Lab tool, each PESTLE dimension, each Strategic Thinking round).
+- Dashboard: full PDF across all eight simulators plus the AI board memo.
 
 ## Deploy (GitHub -> Vercel)
 
 1. Create a new GitHub repository, e.g. `strategy-simulation-suite`.
-2. Upload every file in this folder (Add file -> Upload files), then Commit. Do not upload `node_modules` or `.next`.
+2. Upload in two rounds (GitHub takes 100 files per upload): first drag the `modules` folder, commit; then drag everything else, commit. Drag folders, do not use the file picker.
 3. On vercel.com: Add New -> Project -> Import the repository. Vercel detects **Next.js** automatically. Leave the build settings as they are and click **Deploy**.
 
 ## Turn on full AI (optional, free)
@@ -49,6 +63,6 @@ Open http://localhost:3000
 ## Structure
 
 - `app/` pages: sign-in (`/`), dashboard (`/dashboard`), modules (`/sim/...`), AI endpoint (`/api/ai`)
-- `modules/` the seven simulators
+- `modules/` the eight simulators
 - `lib/suite/` module list, saved progress, AI client and prompts, PDF report engine
 - `components/suite/` shared shell (top bar, journey rail, sign-in gate)

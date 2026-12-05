@@ -180,48 +180,18 @@ function cover(doc: Doc, title: string, subtitle: string) {
   doc.text(clean(SUITE.creditLong), M, H - 16)
 }
 
-function moduleSection(doc: Doc, autoTable: any, r: ModuleResult, startNewPage = true) {
-  const mod = getModule(r.moduleId)!
-  if (startNewPage) doc.addPage()
-  // band
-  doc.setFillColor(...INK)
-  doc.rect(0, 0, W, 38, "F")
-  doc.setFillColor(...GOLD)
-  doc.rect(M, 30, 18, 1.2, "F")
-  doc.setTextColor(214, 158, 46)
-  doc.setFont("helvetica", "bold")
-  doc.setFontSize(8.5)
-  doc.text(clean(`MODULE ${mod.order}  |  ${mod.stage.toUpperCase()}`), M, 13, { charSpace: 0.8 })
-  doc.setTextColor(255, 255, 255)
-  doc.setFontSize(18)
-  doc.text(clean(mod.title), M, 23)
-  doc.setFont("helvetica", "normal")
-  doc.setFontSize(8.5)
-  doc.setTextColor(190, 198, 222)
-  doc.text(clean(mod.framework), M, 35.5 - 0.5 + 0)
+type Block = {
+  headline?: string
+  metrics?: { label: string; value: string | number }[]
+  highlights?: string[]
+  tables?: { title: string; columns: string[]; rows: (string | number)[][] }[]
+  ai?: { text: string; source?: string }
+}
 
-  // score badge
-  if (typeof r.score === "number") {
-    const c = scoreColor(r.score)
-    doc.setFillColor(...c)
-    doc.roundedRect(W - M - 34, 9, 34, 20, 3, 3, "F")
-    doc.setTextColor(255, 255, 255)
-    doc.setFont("helvetica", "bold")
-    doc.setFontSize(17)
-    doc.text(String(Math.round(r.score)), W - M - 17, 20, { align: "center" })
-    doc.setFontSize(6.5)
-    doc.text(clean(mod.scoreLabel.toUpperCase()), W - M - 17, 25.5, { align: "center" })
-  }
-
-  let y = 50
-  y = paragraph(doc, r.headline, y, { size: 12, bold: true, color: INK })
-  doc.setFont("helvetica", "normal")
-  doc.setFontSize(8)
-  doc.setTextColor(...MUTED)
-  doc.text(clean(`Status: ${r.status === "completed" ? "Completed" : "In progress"}  |  Last updated ${fmtDate(r.updatedAt)}`), M, y + 1)
-  y += 7
-
+function block(doc: Doc, autoTable: any, r: Block, y: number) {
+  if (r.headline) y = paragraph(doc, r.headline, y, { size: 11.5, bold: true, color: INK }) + 2
   if (r.metrics?.length) {
+    y = ensure(doc, y, 20)
     autoTable(doc, {
       startY: y,
       margin: { left: M, right: M },
@@ -235,9 +205,8 @@ function moduleSection(doc: Doc, autoTable: any, r: ModuleResult, startNewPage =
     })
     y = doc.lastAutoTable.finalY + 8
   }
-
   if (r.highlights?.length) {
-    y = heading(doc, "Key findings", y, 12)
+    y = heading(doc, "Key findings", y, 11.5)
     y += 1
     for (const h of r.highlights) {
       y = ensure(doc, y, 6)
@@ -247,9 +216,9 @@ function moduleSection(doc: Doc, autoTable: any, r: ModuleResult, startNewPage =
     }
     y += 3
   }
-
   for (const t of r.tables ?? []) {
-    y = heading(doc, t.title, ensure(doc, y, 20), 11)
+    if (!t.rows?.length) continue
+    y = heading(doc, t.title, ensure(doc, y, 22), 11)
     autoTable(doc, {
       startY: y,
       margin: { left: M, right: M },
@@ -261,11 +230,9 @@ function moduleSection(doc: Doc, autoTable: any, r: ModuleResult, startNewPage =
     })
     y = doc.lastAutoTable.finalY + 8
   }
-
   if (r.ai?.text) {
-    y = ensure(doc, y, 24)
+    y = ensure(doc, y, 26)
     doc.setFillColor(240, 243, 252)
-    doc.setDrawColor(...BLUE)
     doc.rect(M, y - 5, W - 2 * M, 9, "F")
     doc.setFont("helvetica", "bold")
     doc.setFontSize(10.5)
@@ -274,6 +241,71 @@ function moduleSection(doc: Doc, autoTable: any, r: ModuleResult, startNewPage =
     y += 10
     y = markdown(doc, r.ai.text, y)
   }
+  return y
+}
+
+function band(doc: Doc, kicker: string, title: string, sub: string, score?: number, scoreLabel?: string) {
+  doc.setFillColor(...INK)
+  doc.rect(0, 0, W, 38, "F")
+  doc.setFillColor(...GOLD)
+  doc.rect(M, 30, 18, 1.2, "F")
+  doc.setTextColor(214, 158, 46)
+  doc.setFont("helvetica", "bold")
+  doc.setFontSize(8.5)
+  doc.text(clean(kicker), M, 13, { charSpace: 0.8 })
+  doc.setTextColor(255, 255, 255)
+  doc.setFontSize(18)
+  doc.text(clean(title).slice(0, 60), M, 23)
+  doc.setFont("helvetica", "normal")
+  doc.setFontSize(8.5)
+  doc.setTextColor(190, 198, 222)
+  doc.text(clean(sub).slice(0, 110), M, 35)
+  if (typeof score === "number") {
+    const c = scoreColor(score)
+    doc.setFillColor(...c)
+    doc.roundedRect(W - M - 34, 9, 34, 20, 3, 3, "F")
+    doc.setTextColor(255, 255, 255)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(17)
+    doc.text(String(Math.round(score)), W - M - 17, 20, { align: "center" })
+    doc.setFontSize(6.5)
+    doc.text(clean((scoreLabel ?? "").toUpperCase()), W - M - 17, 25.5, { align: "center" })
+  }
+}
+
+function sectionHeader(doc: Doc, n: number, total: number, title: string, y: number) {
+  y = ensure(doc, y + 4, 30)
+  doc.setFillColor(236, 240, 250)
+  doc.roundedRect(M, y - 6, W - 2 * M, 11, 2, 2, "F")
+  doc.setFillColor(...BLUE)
+  doc.roundedRect(M, y - 6, 2.2, 11, 1, 1, "F")
+  doc.setFont("helvetica", "bold")
+  doc.setFontSize(8)
+  doc.setTextColor(...MUTED)
+  doc.text(`SECTION ${n} OF ${total}`, M + 6, y - 1.2, { charSpace: 0.5 })
+  doc.setFontSize(11.5)
+  doc.setTextColor(...INK)
+  doc.text(clean(title), M + 6, y + 3.4)
+  return y + 12
+}
+
+function moduleSection(doc: Doc, autoTable: any, r: ModuleResult, startNewPage = true) {
+  const mod = getModule(r.moduleId)!
+  if (startNewPage) doc.addPage()
+  band(doc, `MODULE ${mod.order}  |  ${mod.stage.toUpperCase()}`, mod.title, mod.framework, r.score, mod.scoreLabel)
+  let y = 50
+  y = paragraph(doc, r.headline, y, { size: 12, bold: true, color: INK })
+  doc.setFont("helvetica", "normal")
+  doc.setFontSize(8)
+  doc.setTextColor(...MUTED)
+  doc.text(clean(`Status: ${r.status === "completed" ? "Completed" : "In progress"}  |  Last updated ${fmtDate(r.updatedAt)}${r.sections?.length ? `  |  ${r.sections.length} section(s)` : ""}`), M, y + 1)
+  y += 8
+  y = block(doc, autoTable, { metrics: r.metrics, highlights: r.highlights, tables: r.sections?.length ? [] : r.tables, ai: r.ai }, y)
+  const secs = r.sections ?? []
+  secs.forEach((sec, i) => {
+    y = sectionHeader(doc, i + 1, secs.length, sec.title, y)
+    y = block(doc, autoTable, sec, y)
+  })
   return y
 }
 
@@ -293,7 +325,7 @@ function dashboardPage(doc: Doc, autoTable: any) {
   const tiles: [string, string][] = [
     ["Strategy index", index == null ? "-" : `${index}/100`],
     ["Simulations completed", `${done}/${MODULES.length}`],
-    ["AI analyses", String(scored.filter((x) => x.r?.ai).length)],
+    ["AI analyses", String(scored.reduce((n, x) => n + (x.r?.ai ? 1 : 0) + (x.r?.sections?.filter((s) => s.ai).length ?? 0), 0))],
   ]
   const tw = (W - 2 * M - 8) / 3
   tiles.forEach(([k, v], i) => {
@@ -376,6 +408,28 @@ export async function downloadSuiteReport() {
   doc.save(`Strategic_Profile_${safeName(participant?.name ?? "")}.pdf`)
 }
 
+export async function downloadSectionReport(id: ModuleId, sectionId: string) {
+  const { participant, results } = getSuiteState()
+  const r = results[id]
+  const sec = r?.sections?.find((x) => x.id === sectionId)
+  if (!r || !sec) return false
+  const mod = getModule(id)!
+  const { doc, autoTable } = await newDoc()
+  cover(doc, sec.title, `${mod.title}: section report`)
+  doc.addPage()
+  band(doc, `MODULE ${mod.order}  |  ${mod.short.toUpperCase()}  |  SECTION REPORT`, sec.title, mod.framework)
+  let y = 50
+  doc.setFont("helvetica", "normal")
+  doc.setFontSize(8)
+  doc.setTextColor(...MUTED)
+  doc.text(clean(`Last updated ${fmtDate(sec.updatedAt ?? r.updatedAt)}`), M, y)
+  y += 7
+  block(doc, autoTable, sec, y)
+  footer(doc, participant?.name)
+  doc.save(`${safeName(mod.short)}_${safeName(sec.title)}_${safeName(participant?.name ?? "")}.pdf`)
+  return true
+}
+
 export async function downloadModuleReport(id: ModuleId) {
   const { participant, results } = getSuiteState()
   const r = results[id]
@@ -387,4 +441,60 @@ export async function downloadModuleReport(id: ModuleId) {
   footer(doc, participant?.name)
   doc.save(`${safeName(mod.short)}_${safeName(participant?.name ?? "")}.pdf`)
   return true
+}
+
+/** One-page PDF of a teaching case (shrinks type until it fits one page). */
+export async function downloadCasePdf(caseId: string) {
+  const { getCase } = await import("./cases")
+  const c = getCase(caseId)
+  if (!c) return false
+  for (const k of [1, 0.9, 0.82, 0.75]) {
+    const { doc, autoTable } = await newDoc()
+    renderCase(doc, autoTable, c, k)
+    if (doc.getNumberOfPages() === 1 || k === 0.75) {
+      doc.save(`Case_${safeName(c.tool)}_${safeName(c.company)}.pdf`)
+      return true
+    }
+  }
+  return true
+}
+
+function renderCase(doc: Doc, autoTable: any, c: any, k: number) {
+  band(doc, `CASE  |  ${c.tool.toUpperCase()}`, c.title, `${c.company}  |  ${c.sector}  |  ${c.setting}`)
+  let y = 48
+  y = paragraph(doc, c.hook, y, { size: 11 * k, bold: true, color: INK }) + 1
+  for (const p of c.body) y = paragraph(doc, p, y, { size: 9.5 * k }) + 0.6 * k
+  for (const ex of c.exhibits) {
+    y = heading(doc, ex.title, ensure(doc, y + 2 * k, 20), 10 * k)
+    autoTable(doc, {
+      startY: y,
+      margin: { left: M, right: M },
+      head: [ex.columns.map(clean)],
+      body: ex.rows.map((r: any[]) => r.map((v) => clean(typeof v === "number" && v < 1 && v > 0 ? v.toFixed(2) : v))),
+      theme: "grid",
+      styles: { fontSize: 8.3 * k, cellPadding: 1.6 * k, lineColor: LINE, textColor: [40, 46, 70] },
+      headStyles: { fillColor: INK, textColor: 255 },
+    })
+    y = doc.lastAutoTable.finalY + 3 * k
+    if (ex.note) y = paragraph(doc, ex.note, y + 1, { size: 7.8 * k, color: MUTED })
+    y += 2 * k
+  }
+  y = heading(doc, "Your tasks", ensure(doc, y + 2 * k, 16), 10.5 * k)
+  c.tasks.forEach((t: string, i: number) => {
+    y = ensure(doc, y, 6)
+    doc.setFont("helvetica", "bold")
+    doc.setFontSize(9.5 * k)
+    doc.setTextColor(...BLUE)
+    doc.text(`${i + 1}.`, M, y)
+    y = paragraph(doc, t, y, { size: 9.5 * k, indent: 6 })
+  })
+  paragraph(doc, "This case is fictional and was written for classroom use. Names and figures are illustrative.", y + 1, { size: 7.5 * k, color: MUTED })
+  const n = doc.getNumberOfPages()
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i)
+    doc.setFont("helvetica", "normal")
+    doc.setFontSize(7.5)
+    doc.setTextColor(...MUTED)
+    doc.text(clean(`${SUITE.name}  |  Case library  |  ${SUITE.creditLong}`), M, H - 8.5)
+  }
 }

@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { useMemo, useState } from "react"
 import { PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip as RTooltip } from "recharts"
-import { ArrowRight, CheckCircle2, CircleDashed, FileDown, Loader2, LogOut, PlayCircle, RotateCcw, Sparkles, Trash2 } from "lucide-react"
+import { ArrowRight, BookOpen, CheckCircle2, CircleDashed, FileDown, Loader2, LogOut, PlayCircle, RotateCcw, Sparkles, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { MODULES, SUITE } from "@/lib/suite/modules"
 import { clearResult, saveSynthesis, signOut, useSuite } from "@/lib/suite/store"
@@ -136,6 +136,9 @@ function DashboardInner() {
                     <PlayCircle className="h-5 w-5" /> {completed === 0 ? "Start with" : "Continue:"} {nextUp.title}
                   </Link>
                 )}
+                <Link href="/cases" className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/20 transition hover:bg-white/15">
+                  <BookOpen className="h-5 w-5" /> Case library
+                </Link>
                 <button onClick={pdf} disabled={pdfBusy} className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-5 py-3 font-semibold ring-1 ring-white/20 transition hover:bg-white/15 disabled:opacity-60">
                   {pdfBusy ? <Loader2 className="h-5 w-5 animate-spin" /> : <FileDown className="h-5 w-5" />} Download full PDF report
                 </button>
@@ -163,7 +166,7 @@ function DashboardInner() {
                 <div className="h-1.5 w-40 overflow-hidden rounded-full bg-white/10">
                   <div className="h-full rounded-full bg-gold transition-all" style={{ width: `${(completed / MODULES.length) * 100}%` }} />
                 </div>
-                <div className="text-xs text-white/60">{rows.filter((x) => x.r?.ai).length} AI analyses on file</div>
+                <div className="text-xs text-white/60">{rows.reduce((n, x) => n + (x.r?.ai ? 1 : 0) + (x.r?.sections?.filter((s) => s.ai).length ?? 0), 0)} AI analyses on file</div>
               </div>
             </div>
           </div>

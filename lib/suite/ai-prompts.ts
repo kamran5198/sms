@@ -77,6 +77,31 @@ Write: a 2-sentence verdict; what works; what is missing and why it matters; the
     }
   }
 
+  if (task === "five-c") {
+    const p = payload ?? {}
+    const opt = (id: string) => (p.options ?? []).find((o: Any) => o.id === id)?.name ?? id
+    const eff = (f: Any) => Object.entries(f.effect ?? {}).map(([k, v]) => `${k}${Number(v) > 0 ? "+" : Number(v) < 0 ? "-" : "0"}`).join(" ")
+    return {
+      system: SYSTEM + " You are a marketing strategy professor who teaches the 5C situation analysis (Customers, Context, Company, Collaborators, Competitors).",
+      prompt: `Company: ${p.company || "the company"}. Decision: ${p.decision || "a marketing growth move"}.
+Options (evidence index -100..100, potential and investment in ${p.currency}):
+${(p.options ?? []).map((o: Any) => `- ${o.id}: ${o.name} | index ${o.index} | potential ${o.potential} | investment ${o.investment}`).join("\n")}
+Findings (C | finding | importance 1-5 | confidence 1-5 | effect on options):
+${(p.findings ?? []).map((f: Any) => `- ${f.c} | ${f.text} | ${f.importance} | ${f.confidence} | ${eff(f)}`).join("\n")}
+Favourability by C (0-10): ${JSON.stringify(p.favourability ?? {})}
+Chosen option: ${p.choice ? opt(p.choice) : "none yet"}. Rationale: ${p.rationale || "none given"}.
+Simulation: ${p.sim ? `P10 ${p.sim.p10}, median ${p.sim.p50}, P90 ${p.sim.p90}, break-even chance ${p.sim.breakEvenProb}%, competitor hit ${p.sim.competitorHitProb}%` : "not run"}.
+Analysis quality score: ${p.quality}/100.
+
+Write a marketing memo with these sections:
+### Verdict on the decision (does the evidence support the chosen option?)
+### What each C is telling us (one line per C)
+### Blind spots in this analysis (missing evidence, weak confidence, untagged findings)
+### The marketing plan in brief (target customer, value proposition, channel and partners, competitive response)
+### Three risks to manage, each with a leading indicator`,
+    }
+  }
+
   if (task === "synthesis") {
     return {
       system:
@@ -213,11 +238,28 @@ export function offlineAnalyst(task: string, payload: Any): string {
     )
   }
 
+  if (task === "five-c") {
+    const p = payload ?? {}
+    const fs: Any[] = p.findings ?? []
+    const opts: Any[] = [...(p.options ?? [])].sort((a, b) => b.index - a.index)
+    const chosen = opts.find((o) => o.id === p.choice)
+    const names: Record<string, string> = { customers: "Customers", context: "Context", company: "Company", collaborators: "Collaborators", competitors: "Competitors" }
+    const thin = Object.keys(names).filter((c) => fs.filter((f) => f.c === c).length < 2)
+    const untagged = fs.filter((f) => !Object.values(f.effect ?? {}).some((v) => Number(v) !== 0)).length
+    return (
+      `### Verdict on the decision\n${chosen ? `You chose **${chosen.name}** (evidence index ${chosen.index}). ${opts[0]?.id === chosen.id ? "It is the option your own evidence supports most." : `Your evidence supports **${opts[0]?.name}** more (index ${opts[0]?.index}); explain what the numbers miss or revisit the choice.`}` : "No option chosen yet."}\n\n` +
+      `### What each C is telling us\n${Object.entries(names).map(([k, n]) => `- **${n}**: ${fs.filter((f) => f.c === k).length} finding(s), favourability ${p.favourability?.[k] ?? "not rated"}/10.`).join("\n")}\n\n` +
+      `### Blind spots\n${thin.length ? `- Thin evidence on ${thin.map((c) => names[c]).join(", ")}.\n` : ""}${untagged ? `- ${untagged} finding(s) are not tagged as helping or hurting any option.\n` : ""}- Check that every high-importance finding has a source you would defend in front of the board.\n\n` +
+      `### Three risks to manage\n1. Partner terms that erode margin. Watch commission and payment days.\n2. Competitor response in the first two quarters. Watch rival pricing and promotions.\n3. Capability gaps (certification, cold chain, digital). Watch milestone dates.` +
+      note
+    )
+  }
+
   if (task === "synthesis") {
     const rs: Any[] = payload?.results ?? []
     const scored = rs.filter((r) => typeof r.score === "number").sort((a, b) => b.score - a.score)
     return (
-      `### The strategic picture\n${payload?.participant?.organisation || "The organisation"} has results from ${rs.length} of 7 simulations. ${
+      `### The strategic picture\n${payload?.participant?.organisation || "The organisation"} has results from ${rs.length} of 8 simulations. ${
         scored.length ? `The strongest result is **${scored[0].title}** (${scored[0].score}/100) and the weakest is **${scored.at(-1).title}** (${scored.at(-1).score}/100).` : ""
       }\n\n### Where the evidence agrees\n${scored.filter((r) => r.score >= 60).map((r) => `- ${r.title}: ${r.headline}`).join("\n") || "- Not enough strong results yet."}\n\n### Where it conflicts\n${scored.filter((r) => r.score < 60).map((r) => `- ${r.title}: ${r.headline}`).join("\n") || "- No weak areas recorded."}\n\n### 90-day action plan\n- Fix the weakest module's top gap first.\n- Turn the strongest result into the headline of the strategy.\n- Re-run the simulations at day 90 and compare this report.` +
       note

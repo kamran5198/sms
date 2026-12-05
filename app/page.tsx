@@ -89,7 +89,7 @@ export default function Home() {
           <div className="mt-12 grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
             <div className="animate-fade-up">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/5 px-3 py-1 text-xs text-gold ring-1 ring-gold/30">
-                <Sparkles className="h-3.5 w-3.5" /> Seven simulations · one strategic picture
+                <Sparkles className="h-3.5 w-3.5" /> Eight simulations · one strategic picture
               </div>
               <h1 className="mt-5 font-display text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl">
                 Think like a strategist.
@@ -179,7 +179,7 @@ export default function Home() {
 
         <div className="pt-2 lg:pt-16">
           <div className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">The journey</div>
-          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Seven questions every strategy must answer</h2>
+          <h2 className="mt-2 font-display text-3xl font-semibold tracking-tight">Eight questions every strategy must answer</h2>
           <ol className="mt-8 space-y-3">
             {MODULES.map((m) => (
               <li key={m.id} className="group grid grid-cols-[auto_1fr] gap-4 rounded-2xl border border-border bg-card p-5 transition hover:-translate-y-0.5 hover:shadow-card">

@@ -1,6 +1,7 @@
 export type ModuleId =
   | "vision-compass"
   | "pestle"
+  | "five-c"
   | "competitive-advantage"
   | "value-chain"
   | "strategic-analysis"
@@ -19,8 +20,6 @@ export interface SuiteModule {
   minutes: number
   icon: string
   hue: number
-  /** Modules that look best in the dark "war room" theme */
-  dark?: boolean
   /** Name of the score this module reports to the dashboard */
   scoreLabel: string
 }
@@ -28,7 +27,7 @@ export interface SuiteModule {
 export const SUITE = {
   name: "Strategy Simulation Suite",
   short: "StratSim",
-  tagline: "From purpose to decision: seven simulations, one strategic picture.",
+  tagline: "From purpose to decision: eight simulations, one strategic picture.",
   credit: "Designed by Dr. Kamran Hameed",
   creditLong: "Designed by Dr. Kamran Hameed, Director CETA, HSM, UMT",
 }
@@ -65,8 +64,23 @@ export const MODULES: SuiteModule[] = [
     scoreLabel: "Opportunity balance",
   },
   {
-    id: "competitive-advantage",
+    id: "five-c",
     order: 3,
+    stage: "Market situation",
+    title: "5C Situation Analysis",
+    short: "5C Analysis",
+    framework: "Customers, Context, Company, Collaborators, Competitors",
+    question: "What does the market evidence say our next marketing move should be?",
+    description:
+      "Gather and weigh evidence on customers, context, company, collaborators and competitors, choose a marketing move, and run 2,000 simulated launches.",
+    minutes: 35,
+    icon: "Target",
+    hue: 330,
+    scoreLabel: "Analysis quality",
+  },
+  {
+    id: "competitive-advantage",
+    order: 4,
     stage: "Internal capability",
     title: "Competitive Advantage Lab",
     short: "Advantage Lab",
@@ -81,7 +95,7 @@ export const MODULES: SuiteModule[] = [
   },
   {
     id: "value-chain",
-    order: 4,
+    order: 5,
     stage: "Operations",
     title: "Value Chain Simulator",
     short: "Value Chain",
@@ -96,7 +110,7 @@ export const MODULES: SuiteModule[] = [
   },
   {
     id: "strategic-analysis",
-    order: 5,
+    order: 6,
     stage: "Position",
     title: "Strategic Position Analyzer",
     short: "Position Analyzer",
@@ -107,12 +121,11 @@ export const MODULES: SuiteModule[] = [
     minutes: 25,
     icon: "Crosshair",
     hue: 226,
-    dark: true,
     scoreLabel: "Position strength",
   },
   {
     id: "matrix-lab",
-    order: 6,
+    order: 7,
     stage: "Strategic choice",
     title: "Strategy Matrix Lab",
     short: "Matrix Lab",
@@ -127,7 +140,7 @@ export const MODULES: SuiteModule[] = [
   },
   {
     id: "strategic-thinking",
-    order: 7,
+    order: 8,
     stage: "Decision under pressure",
     title: "Strategic Thinking Simulator",
     short: "Thinking Sim",
@@ -138,7 +151,6 @@ export const MODULES: SuiteModule[] = [
     minutes: 30,
     icon: "Brain",
     hue: 200,
-    dark: true,
     scoreLabel: "Strategic balance",
   },
 ]

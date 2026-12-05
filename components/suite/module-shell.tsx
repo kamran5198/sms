@@ -1,12 +1,11 @@
 "use client"
 
 import Link from "next/link"
-import { useState } from "react"
-import { ArrowLeft, ArrowRight, Check, FileDown, LayoutDashboard, Loader2 } from "lucide-react"
-import { toast } from "sonner"
+import { ArrowLeft, ArrowRight, Check, LayoutDashboard } from "lucide-react"
 import { MODULES, getModule, neighbours, type ModuleId } from "@/lib/suite/modules"
 import { useSuite } from "@/lib/suite/store"
-import { downloadModuleReport } from "@/lib/suite/report"
+import { ReportMenu } from "./report-menu"
+import { CaseBar } from "./case-bar"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 import { Brand } from "./brand"
@@ -63,18 +62,6 @@ export function ModuleShell({ id, children }: { id: ModuleId; children: React.Re
   const { prev, next } = neighbours(id)
   const { results } = useSuite()
   const result = results[id]
-  const [busy, setBusy] = useState(false)
-
-  const exportPdf = async () => {
-    setBusy(true)
-    try {
-      const ok = await downloadModuleReport(id)
-      if (!ok) toast.info("Nothing to report yet", { description: "Complete the simulation first; your results are saved automatically." })
-    } finally {
-      setBusy(false)
-    }
-  }
-
   return (
     <SuiteGate>
       <div className="min-h-screen bg-background">
@@ -100,15 +87,7 @@ export function ModuleShell({ id, children }: { id: ModuleId; children: React.Re
               <JourneyRail current={id} />
             </div>
             <div className="flex items-center gap-1.5">
-              <button
-                onClick={exportPdf}
-                disabled={busy}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-sm text-white/80 ring-1 ring-white/15 transition hover:bg-white/10 hover:text-white disabled:opacity-50"
-                title="Download this module's PDF report"
-              >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileDown className="h-4 w-4" />}
-                <span className="hidden sm:inline">Report</span>
-              </button>
+              <ReportMenu id={id} />
               <Link
                 href="/dashboard"
                 className="inline-flex items-center gap-1.5 rounded-lg bg-gold px-3 py-2 text-sm font-semibold text-ink transition hover:brightness-110"
@@ -120,7 +99,8 @@ export function ModuleShell({ id, children }: { id: ModuleId; children: React.Re
           </div>
         </header>
 
-        <div className={cn(mod.dark && "dark", "bg-background text-foreground")}>
+        <CaseBar id={id} />
+        <div className="bg-background text-foreground">
           <div className="min-h-[calc(100vh-57px)]">{children}</div>
 
           <nav className="no-print border-t border-border bg-card/60">
