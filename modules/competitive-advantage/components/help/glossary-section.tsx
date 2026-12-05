@@ -71,22 +71,22 @@ export default function GlossarySection() {
         placeholder="Search glossary..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        className="w-full px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-600"
+        className="w-full px-4 py-2 rounded-lg border border-border bg-card text-foreground placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-blue-600"
       />
 
       <div className="space-y-2">
         {filteredTerms.map((item, idx) => (
           <Card
             key={idx}
-            className="border-slate-200 dark:border-slate-800 cursor-pointer hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+            className="border-border cursor-pointer hover:border-border transition-colors"
           >
             <button
               onClick={() => setExpandedIndex(expandedIndex === idx ? null : idx)}
               className="w-full text-left p-4 flex items-center justify-between"
             >
-              <h3 className="font-semibold text-slate-900 dark:text-white">{item.term}</h3>
+              <h3 className="font-semibold text-foreground">{item.term}</h3>
               <span
-                className={`text-slate-600 dark:text-slate-400 transition-transform ${
+                className={`text-muted-foreground transition-transform ${
                   expandedIndex === idx ? "rotate-180" : ""
                 }`}
               >
@@ -95,7 +95,7 @@ export default function GlossarySection() {
             </button>
             {expandedIndex === idx && (
               <CardContent className="pt-0 pb-4">
-                <p className="text-slate-600 dark:text-slate-400">{item.definition}</p>
+                <p className="text-muted-foreground">{item.definition}</p>
               </CardContent>
             )}
           </Card>
@@ -104,7 +104,7 @@ export default function GlossarySection() {
 
       {filteredTerms.length === 0 && (
         <div className="text-center py-8">
-          <p className="text-slate-600 dark:text-slate-400">No terms found matching your search.</p>
+          <p className="text-muted-foreground">No terms found matching your search.</p>
         </div>
       )}
     </div>

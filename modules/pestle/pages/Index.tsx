@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { reportResult, usePersistentState } from '@/lib/suite/store';
+import { SectionStrip } from '@/components/suite/report-menu';
 import { downloadModuleReport } from '@/lib/suite/report';
 import { FileText, Download, TrendingUp, AlertTriangle, Target } from 'lucide-react';
 import { PESTLEForm } from '@/modules/pestle/components/PESTLEForm';
@@ -107,6 +108,22 @@ const Index = () => {
         ...categories.filter(c => entries[c].length === 0).map(c => `Blind spot: no ${c} factors logged.`),
       ],
       tables: [{ title: 'PESTLE factors', columns: ['Dimension', 'Factor', 'Type', 'Risk', 'Impact', 'Timeframe'], rows: all.map(e => [e.category, e.factor, e.oppTh, e.riskLevel, e.impactLevel, e.timeframe]) }],
+      keepSections: ['ai-brief'],
+      sections: categories.filter(c => entries[c].length).map(c => {
+        const es = entries[c];
+        const o = es.filter(e => e.oppTh === 'Opportunity').length;
+        return {
+          id: c.toLowerCase(),
+          title: `${c} factors`,
+          headline: `${es.length} ${c.toLowerCase()} factor(s): ${o} opportunit${o === 1 ? 'y' : 'ies'}, ${es.length - o} threat(s).`,
+          metrics: [
+            { label: 'Factors', value: es.length },
+            { label: 'High-risk factors', value: es.filter(e => e.riskLevel === 'High').length },
+            { label: 'Short-term factors', value: es.filter(e => e.timeframe === 'Short-term').length },
+          ],
+          tables: [{ title: `${c} factors`, columns: ['Factor', 'Type', 'Risk', 'Impact', 'Timeframe'], rows: es.map(e => [e.factor, e.oppTh, e.riskLevel, e.impactLevel, e.timeframe]) }],
+        };
+      }),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
@@ -116,7 +133,7 @@ const Index = () => {
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <header className="bg-card rounded-2xl shadow-[var(--shadow-elevated)] p-8 mb-6 border border-border animate-fade-in">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent mb-2">
                 AI PESTLE Analysis Simulator
@@ -183,6 +200,8 @@ const Index = () => {
                 </div>
               </div>
             )}
+
+            <SectionStrip id="pestle" />
 
             {/* AI Analysis Section */}
             <AIAnalysis entries={entries} totalEntries={totalEntries} />

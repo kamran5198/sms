@@ -12,19 +12,19 @@ export default function ComplexityAssessmentPhase() {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-white mb-2">Complexity Assessment Phase</h2>
-        <p className="text-slate-300">
+        <h2 className="text-2xl font-bold text-foreground mb-2">Complexity Assessment Phase</h2>
+        <p className="text-foreground/80">
           For each force, assess whether it's Stable (predictable) or Complex (uncertain, adaptive).
         </p>
       </div>
 
       <div className="space-y-4">
         {gameState.selectedForces.map((force) => (
-          <Card key={force.id} className="bg-slate-800/50 border-slate-700 p-4">
+          <Card key={force.id} className="bg-card border-border p-4">
             <div className="flex items-center justify-between">
               <div>
-                <h3 className="font-bold text-white mb-1">{force.name}</h3>
-                <p className="text-sm text-slate-400">{force.description}</p>
+                <h3 className="font-bold text-foreground mb-1">{force.name}</h3>
+                <p className="text-sm text-muted-foreground">{force.description}</p>
               </div>
               <div className="flex gap-2">
                 <Button
@@ -35,7 +35,7 @@ export default function ComplexityAssessmentPhase() {
                   className={
                     force.complexity === "Stable"
                       ? "bg-green-600 hover:bg-green-700 text-white"
-                      : "bg-slate-700 hover:bg-slate-600 text-slate-300"
+                      : "bg-muted hover:bg-muted text-foreground/80"
                   }
                 >
                   Stable
@@ -48,7 +48,7 @@ export default function ComplexityAssessmentPhase() {
                   className={
                     force.complexity === "Complex"
                       ? "bg-orange-600 hover:bg-orange-700 text-white"
-                      : "bg-slate-700 hover:bg-slate-600 text-slate-300"
+                      : "bg-muted hover:bg-muted text-foreground/80"
                   }
                 >
                   Complex
@@ -59,9 +59,9 @@ export default function ComplexityAssessmentPhase() {
         ))}
       </div>
 
-      <div className="flex justify-between items-center mt-8">
-        <div className="text-slate-400">Complexity Score: {gameState.complexityScore} points</div>
-        <Button onClick={nextPhase} disabled={!allComplexitySet} className="bg-cyan-600 hover:bg-cyan-700 text-white">
+      <div className="flex flex-wrap justify-between items-center gap-2 mt-8">
+        <div className="text-muted-foreground">Complexity Score: {gameState.complexityScore} points</div>
+        <Button onClick={nextPhase} disabled={!allComplexitySet} className="bg-primary hover:bg-primary/90 text-white">
           Proceed to Strategic Decision
         </Button>
       </div>

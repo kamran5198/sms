@@ -39,12 +39,12 @@ export default function ExportResults({ frameworks, overallScore }: ExportResult
   }
 
   return (
-    <Card className="border-slate-200 dark:border-slate-800">
+    <Card className="border-border">
       <CardHeader>
         <CardTitle>Export Results</CardTitle>
       </CardHeader>
       <CardContent>
-        <p className="text-slate-600 dark:text-slate-400 mb-4">
+        <p className="text-muted-foreground mb-4">
           Download your assessment results for further analysis or sharing.
         </p>
         <div className="flex flex-wrap gap-3">
@@ -55,7 +55,7 @@ export default function ExportResults({ frameworks, overallScore }: ExportResult
             onClick={handleExportJSON}
             disabled={isExporting}
             variant="outline"
-            className="flex-1 border-slate-200 dark:border-slate-800 bg-transparent"
+            className="flex-1 border-border bg-transparent"
           >
             {isExporting ? "Exporting..." : "Export as JSON"}
           </Button>
@@ -63,7 +63,7 @@ export default function ExportResults({ frameworks, overallScore }: ExportResult
             onClick={handleExportCSV}
             disabled={isExporting}
             variant="outline"
-            className="flex-1 border-slate-200 dark:border-slate-800 bg-transparent"
+            className="flex-1 border-border bg-transparent"
           >
             {isExporting ? "Exporting..." : "Export as CSV"}
           </Button>

@@ -50,18 +50,18 @@ export default function UserProfileSetup({ onComplete }: { onComplete: (profile:
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/40 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">Strategic Analysis</h1>
-          <p className="text-slate-400">Begin your strategic planning journey</p>
+          <h1 className="text-4xl font-bold text-foreground mb-2">Strategic Analysis</h1>
+          <p className="text-muted-foreground">Begin your strategic planning journey</p>
         </div>
 
-        <Card className="bg-slate-800 border-slate-700 shadow-2xl">
+        <Card className="bg-card border-border shadow-2xl">
           <div className="p-8">
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-slate-200">
+                <Label htmlFor="username" className="text-foreground">
                   Your Name
                 </Label>
                 <Input
@@ -70,13 +70,13 @@ export default function UserProfileSetup({ onComplete }: { onComplete: (profile:
                   value={formData.username}
                   onChange={handleChange}
                   placeholder="Enter your name"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+                  className="bg-muted border-border text-foreground placeholder:text-slate-500"
                 />
-                {errors.username && <p className="text-red-400 text-sm">{errors.username}</p>}
+                {errors.username && <p className="text-red-600 text-sm">{errors.username}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="companyName" className="text-slate-200">
+                <Label htmlFor="companyName" className="text-foreground">
                   Company Name
                 </Label>
                 <Input
@@ -85,13 +85,13 @@ export default function UserProfileSetup({ onComplete }: { onComplete: (profile:
                   value={formData.companyName}
                   onChange={handleChange}
                   placeholder="Enter company name"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+                  className="bg-muted border-border text-foreground placeholder:text-slate-500"
                 />
-                {errors.companyName && <p className="text-red-400 text-sm">{errors.companyName}</p>}
+                {errors.companyName && <p className="text-red-600 text-sm">{errors.companyName}</p>}
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="industry" className="text-slate-200">
+                <Label htmlFor="industry" className="text-foreground">
                   Industry
                 </Label>
                 <Input
@@ -100,14 +100,14 @@ export default function UserProfileSetup({ onComplete }: { onComplete: (profile:
                   value={formData.industry}
                   onChange={handleChange}
                   placeholder="e.g., Technology, Healthcare, Retail"
-                  className="bg-slate-700 border-slate-600 text-white placeholder:text-slate-500"
+                  className="bg-muted border-border text-foreground placeholder:text-slate-500"
                 />
-                {errors.industry && <p className="text-red-400 text-sm">{errors.industry}</p>}
+                {errors.industry && <p className="text-red-600 text-sm">{errors.industry}</p>}
               </div>
 
               <Button
                 type="submit"
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition-colors"
+                className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-2 rounded-lg transition-colors"
               >
                 Continue to Analysis
               </Button>
@@ -115,14 +115,14 @@ export default function UserProfileSetup({ onComplete }: { onComplete: (profile:
           </div>
         </Card>
 
-        <p className="text-center text-slate-500 text-sm mt-6">
+        <p className="text-center text-muted-foreground text-sm mt-6">
           Analyze your business strategy with EFE, IFE, and CPM matrices
         </p>
 
-        <div className="text-center mt-12 pt-8 border-t border-slate-700">
-          <p className="text-slate-500 text-xs">
-            Designed by <span className="text-blue-400 font-semibold">Dr. Kamran Hameed</span> &{" "}
-            <span className="text-blue-400 font-semibold">Mr. Aly Raza Syed</span>
+        <div className="text-center mt-12 pt-8 border-t border-border">
+          <p className="text-muted-foreground text-xs">
+            Designed by <span className="text-primary font-semibold">Dr. Kamran Hameed</span> &{" "}
+            <span className="text-primary font-semibold">Mr. Aly Raza Syed</span>
           </p>
         </div>
       </div>

@@ -8,7 +8,8 @@ import { useState, useEffect } from 'react';
 import jsPDF from 'jspdf';
 import { toast } from 'sonner';
 import { askAI, sourceLabel } from '@/lib/suite/ai';
-import { attachAI, getSuiteState, reportResult } from '@/lib/suite/store';
+import { attachSectionAI, getSuiteState, reportResult } from '@/lib/suite/store';
+import { SectionStrip } from '@/components/suite/report-menu';
 import { Markdown } from '@/components/suite/markdown';
 
 interface ResultsScreenProps {
@@ -46,24 +47,50 @@ export function ResultsScreen({ gameState, onReset }: ResultsScreenProps) {
         `Lowest-invested activities: ${[...acts].sort((a, b) => a[1].level - b[1].level).slice(0, 2).map(([n, v]) => `${n} (level ${v.level})`).join(', ')}.`,
         ...gameState.history.filter(h => (h as any).eventTitle).slice(-3).map(h => `Q${h.quarter} event: ${(h as any).eventTitle}`),
       ],
-      tables: [{
-        title: 'Quarter-by-quarter KPIs',
-        columns: ['Quarter', 'Margin %', 'Efficiency', 'Customers', 'Innovation', 'Morale', 'Cash $K'],
-        rows: gameState.history.map(h => [h.quarter, k(h.kpis.profitMargin), k(h.kpis.efficiency), k(h.kpis.customerSatisfaction), k(h.kpis.innovationIndex), k(h.kpis.employeeMorale), Math.round(h.kpis.cashReserves)]),
-      }],
+      keepSections: ['ai'],
+      sections: [
+        {
+          id: 'performance',
+          title: 'Performance scorecard',
+          headline: `${getPerformanceRating(score).label}: overall score ${score}/100 after ${gameState.totalQuarters} quarters.`,
+          metrics: [
+            { label: 'Profit margin', value: `${k(initialKPIs.profitMargin)}% -> ${k(finalKPIs.profitMargin)}%` },
+            { label: 'Efficiency', value: `${k(initialKPIs.efficiency)} -> ${k(finalKPIs.efficiency)}` },
+            { label: 'Customer satisfaction', value: `${k(initialKPIs.customerSatisfaction)} -> ${k(finalKPIs.customerSatisfaction)}` },
+            { label: 'Innovation index', value: `${k(initialKPIs.innovationIndex)} -> ${k(finalKPIs.innovationIndex)}` },
+            { label: 'Employee morale', value: `${k(initialKPIs.employeeMorale)} -> ${k(finalKPIs.employeeMorale)}` },
+            { label: 'Cash reserves', value: `$${Math.round(initialKPIs.cashReserves)}K -> $${Math.round(finalKPIs.cashReserves)}K` },
+          ],
+        },
+        {
+          id: 'activities',
+          title: 'Value chain activity investment',
+          headline: 'Final investment level (1-5) for each primary and support activity.',
+          tables: [{ title: 'Activities', columns: ['Activity', 'Level'], rows: acts.map(([n, v]) => [n, v.level]) }],
+        },
+        {
+          id: 'quarters',
+          title: 'Quarter-by-quarter log',
+          headline: 'KPIs and decisions for every quarter played.',
+          tables: [
+            { title: 'Quarter-by-quarter KPIs', columns: ['Quarter', 'Margin %', 'Efficiency', 'Customers', 'Innovation', 'Morale', 'Cash $K'], rows: gameState.history.map(h => [h.quarter, k(h.kpis.profitMargin), k(h.kpis.efficiency), k(h.kpis.customerSatisfaction), k(h.kpis.innovationIndex), k(h.kpis.employeeMorale), Math.round(h.kpis.cashReserves)]) },
+            { title: 'Decisions and events', columns: ['Quarter', 'Event', 'Decisions'], rows: gameState.history.map(h => [h.quarter, (h as any).eventTitle ?? '-', ((h as any).decisions ?? []).join(', ') || '-']) },
+          ],
+        },
+      ],
     });
     fetchAISuggestions();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fetchAISuggestions = async (force = false) => {
-    const saved = getSuiteState().results['value-chain']?.ai;
+    const saved = getSuiteState().results['value-chain']?.sections?.find(x => x.id === 'ai')?.ai;
     if (saved?.text && !force) { setAiSuggestions(saved.text); setAiSource(saved.source); return; }
     setIsLoadingSuggestions(true);
     const a = await askAI({ task: 'value-chain', payload: { gameState } });
     setAiSuggestions(a.text);
     setAiSource(a.source);
-    attachAI('value-chain', a.text, a.source);
+    attachSectionAI('value-chain', 'ai', 'AI optimisation advice', a.text, a.source);
     setIsLoadingSuggestions(false);
   };
 
@@ -346,7 +373,7 @@ export function ResultsScreen({ gameState, onReset }: ResultsScreenProps) {
         )}
       </Card>
 
-      <div className="flex justify-center gap-4">
+      <div className="flex flex-wrap justify-center gap-4">
         <Button 
           onClick={exportToPDF}
           size="lg"
@@ -376,6 +403,7 @@ export function ResultsScreen({ gameState, onReset }: ResultsScreenProps) {
           Start New Simulation
         </Button>
       </div>
+      <SectionStrip id="value-chain" />
     </div>
   );
 }

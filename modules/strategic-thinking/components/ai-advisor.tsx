@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card"
 import { Loader2, Sparkles, AlertCircle, CheckCircle2 } from "lucide-react"
 import { askAI } from "@/lib/suite/ai"
 import { Markdown } from "@/components/suite/markdown"
-import { attachAI } from "@/lib/suite/store"
+import { attachSectionAI } from "@/lib/suite/store"
 
 export default function AIAdvisor() {
   const { gameState } = useGame()
@@ -125,7 +125,7 @@ Keep the advice concise, actionable, and focused on maximizing profitability whi
       const a = await askAI({ task: "strategic-thinking", prompt })
       if (a.source === "offline") throw new Error("offline")
       setAdvice(a.text)
-      attachAI("strategic-thinking", a.text, a.source)
+      attachSectionAI("strategic-thinking", `round-${gameState.round}`, `Round ${gameState.round}: scan, decide, absorb`, a.text, a.source)
       setIsAIGenerated(true)
       setShowAdvice(true)
     } catch (error: any) {
@@ -153,16 +153,16 @@ Keep the advice concise, actionable, and focused on maximizing profitability whi
   }
 
   return (
-    <Card className="bg-gradient-to-br from-slate-800/50 to-slate-900/50 border-cyan-500/30 p-6">
-      <div className="flex items-center justify-between mb-4">
+    <Card className="bg-gradient-to-br from-card to-muted/30 border-primary/30 p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div className="flex items-center gap-2">
-          <Sparkles className="text-cyan-400" size={24} />
-          <h3 className="font-bold text-white text-lg">AI Strategic Advisor</h3>
+          <Sparkles className="text-primary" size={24} />
+          <h3 className="font-bold text-foreground text-lg">AI Strategic Advisor</h3>
         </div>
         <Button
           onClick={generateAdvice}
           disabled={loading}
-          className="bg-cyan-600 hover:bg-cyan-700 text-white flex items-center gap-2"
+          className="bg-primary hover:bg-primary/90 text-white flex items-center gap-2"
         >
           {loading ? (
             <>
@@ -181,32 +181,32 @@ Keep the advice concise, actionable, and focused on maximizing profitability whi
       {showAdvice && advice && (
         <div className="mt-4 space-y-3">
           {error && (
-            <div className="bg-amber-900/30 border border-amber-600/50 rounded-lg p-3 flex gap-2">
-              <AlertCircle className="text-amber-500 flex-shrink-0 mt-0.5" size={18} />
-              <div className="text-sm text-amber-200">
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3 flex gap-2">
+              <AlertCircle className="text-amber-600 flex-shrink-0 mt-0.5" size={18} />
+              <div className="text-sm text-amber-800">
                 <p className="font-semibold mb-1">{error}</p>
-                <p className="text-amber-100/80">Showing the built-in analysis instead. Your facilitator can add a free Gemini key in Vercel to enable AI advice.</p>
+                <p className="text-amber-900/80">Showing the built-in analysis instead. Your facilitator can add a free Gemini key in Vercel to enable AI advice.</p>
               </div>
             </div>
           )}
 
-          <div className="bg-slate-900/50 rounded-lg p-4 border border-cyan-500/20">
+          <div className="bg-muted/50 rounded-lg p-4 border border-primary/20">
             <div className="flex items-center gap-2 mb-2">
               {isAIGenerated ? (
-                <CheckCircle2 className="text-cyan-400" size={16} />
+                <CheckCircle2 className="text-primary" size={16} />
               ) : (
-                <AlertCircle className="text-slate-400" size={16} />
+                <AlertCircle className="text-muted-foreground" size={16} />
               )}
-              <span className="text-xs font-semibold text-slate-400">
+              <span className="text-xs font-semibold text-muted-foreground">
                 {isAIGenerated ? "AI-POWERED ANALYSIS" : "BUILT-IN ANALYSIS"}
               </span>
             </div>
-            <Markdown className="text-slate-200">{advice}</Markdown>
+            <Markdown className="text-foreground">{advice}</Markdown>
           </div>
           <Button
             onClick={() => setShowAdvice(false)}
             variant="outline"
-            className="border-slate-600 text-slate-300 hover:bg-slate-800 bg-transparent w-full"
+            className="border-border text-foreground/80 hover:bg-card bg-transparent w-full"
           >
             Hide Advice
           </Button>
@@ -214,7 +214,7 @@ Keep the advice concise, actionable, and focused on maximizing profitability whi
       )}
 
       {!showAdvice && !loading && (
-        <p className="text-sm text-slate-400">
+        <p className="text-sm text-muted-foreground">
           Click the button above to get AI-powered strategic recommendations based on your current game state and
           metrics.
         </p>

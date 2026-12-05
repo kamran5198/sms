@@ -17,16 +17,15 @@ export default function ScaleSelector({ value, onChange }: ScaleSelectorProps) {
             onClick={() => onChange(score)}
             className={`flex-1 py-3 px-2 rounded-lg font-medium transition-all ${
               value === score
-                ? "bg-blue-600 text-white shadow-lg scale-105"
-                : "bg-slate-200 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-slate-300 dark:hover:bg-slate-700"
-            }`}
+                ? "bg-primary text-white shadow-lg scale-105"
+                : "bg-muted text-foreground hover:bg-border"            }`}
           >
             {score}
           </button>
         ))}
       </div>
       {value && (
-        <p className="text-sm text-slate-600 dark:text-slate-400 text-center">
+        <p className="text-sm text-muted-foreground text-center">
           Selected: <span className="font-semibold">{labels[value - 1]}</span>
         </p>
       )}

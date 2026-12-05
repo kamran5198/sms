@@ -93,15 +93,15 @@ export function getPerformanceLevel(percentage: number): string {
 }
 
 export function getPerformanceColor(percentage: number): string {
-  if (percentage >= 80) return "text-emerald-600 dark:text-emerald-400"
-  if (percentage >= 60) return "text-blue-600 dark:text-blue-400"
-  if (percentage >= 40) return "text-amber-600 dark:text-amber-400"
-  return "text-red-600 dark:text-red-400"
+  if (percentage >= 80) return "text-emerald-600"
+  if (percentage >= 60) return "text-blue-600"
+  if (percentage >= 40) return "text-amber-600"
+  return "text-red-600"
 }
 
 export function getPerformanceBgColor(percentage: number): string {
-  if (percentage >= 80) return "bg-emerald-50 dark:bg-emerald-950"
-  if (percentage >= 60) return "bg-blue-50 dark:bg-blue-950"
-  if (percentage >= 40) return "bg-amber-50 dark:bg-amber-950"
-  return "bg-red-50 dark:bg-red-950"
+  if (percentage >= 80) return "bg-emerald-50"
+  if (percentage >= 60) return "bg-blue-50"
+  if (percentage >= 40) return "bg-amber-50"
+  return "bg-red-50"
 }

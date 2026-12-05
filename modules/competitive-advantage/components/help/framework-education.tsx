@@ -6,8 +6,8 @@ const frameworks = [
   {
     name: "Resource-Based View (RBV)",
     shortCode: "RBV",
-    color: "bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800",
-    badgeColor: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
+    color: "bg-blue-50 border-blue-200",
+    badgeColor: "bg-blue-100 text-blue-800",
     description:
       "The Resource-Based View focuses on the internal resources and capabilities that enable competitive advantage.",
     keyPoints: [
@@ -22,8 +22,8 @@ const frameworks = [
   {
     name: "Dynamic Capabilities (DC)",
     shortCode: "DC",
-    color: "bg-purple-50 dark:bg-purple-950 border-purple-200 dark:border-purple-800",
-    badgeColor: "bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200",
+    color: "bg-purple-50 border-purple-200",
+    badgeColor: "bg-purple-100 text-purple-800",
     description:
       "Dynamic Capabilities emphasize your organization's ability to sense, seize, and transform in response to market changes.",
     keyPoints: [
@@ -38,8 +38,8 @@ const frameworks = [
   {
     name: "Complex Adaptive Systems (CAS)",
     shortCode: "CAS",
-    color: "bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800",
-    badgeColor: "bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200",
+    color: "bg-emerald-50 border-emerald-200",
+    badgeColor: "bg-emerald-100 text-emerald-800",
     description:
       "Complex Adaptive Systems view organizations as interconnected systems that learn and adapt to maintain competitive advantage.",
     keyPoints: [
@@ -67,22 +67,22 @@ export default function FrameworkEducation() {
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-slate-600 dark:text-slate-400">{framework.description}</p>
+            <p className="text-muted-foreground">{framework.description}</p>
 
             <div>
-              <h4 className="font-semibold text-slate-900 dark:text-white mb-3">Key Indicators:</h4>
+              <h4 className="font-semibold text-foreground mb-3">Key Indicators:</h4>
               <ul className="space-y-2">
                 {framework.keyPoints.map((point, idx) => (
-                  <li key={idx} className="flex gap-3 text-slate-600 dark:text-slate-400">
-                    <span className="text-slate-400 dark:text-slate-600 flex-shrink-0">•</span>
+                  <li key={idx} className="flex gap-3 text-muted-foreground">
+                    <span className="text-muted-foreground flex-shrink-0">•</span>
                     <span>{point}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="p-4 bg-slate-100 dark:bg-slate-800 rounded-lg">
-              <p className="text-sm text-slate-700 dark:text-slate-300">
+            <div className="p-4 bg-muted rounded-lg">
+              <p className="text-sm text-foreground/80">
                 <span className="font-semibold">Example:</span> {framework.example}
               </p>
             </div>

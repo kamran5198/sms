@@ -62,11 +62,10 @@ export default function ForceNetwork({ forces, width = 600, height = 400 }: Forc
     })
 
     // Clear canvas
-    ctx.fillStyle = "rgba(15, 23, 42, 0.5)"
-    ctx.fillRect(0, 0, width, height)
+    ctx.clearRect(0, 0, width, height)
 
     // Draw connections
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.3)"
+    ctx.strokeStyle = "rgba(71, 85, 105, 0.45)"
     ctx.lineWidth = 2
     forces.forEach((_, i) => {
       const connections = getConnections(i)
@@ -93,7 +92,7 @@ export default function ForceNetwork({ forces, width = 600, height = 400 }: Forc
 
       // Draw circle
       ctx.fillStyle = color
-      ctx.globalAlpha = 0.2
+      ctx.globalAlpha = 0.14
       ctx.beginPath()
       ctx.arc(pos.x, pos.y, 40, 0, Math.PI * 2)
       ctx.fill()
@@ -114,16 +113,16 @@ export default function ForceNetwork({ forces, width = 600, height = 400 }: Forc
       ctx.fillText(forceIcons[force.name], pos.x, pos.y)
 
       // Draw label
-      ctx.font = "12px Arial"
-      ctx.fillStyle = "#e2e8f0"
+      ctx.font = "600 13px Inter, Arial"
+      ctx.fillStyle = "#1e293b"
       ctx.fillText(force.name, pos.x, pos.y + 55)
     })
   }, [forces, width, height])
 
   if (forces.length === 0) {
     return (
-      <div className="w-full h-96 border border-slate-700 rounded-lg bg-slate-900/50 flex items-center justify-center">
-        <p className="text-slate-400">Select forces to visualize their network</p>
+      <div className="w-full h-96 border border-border rounded-lg bg-muted/50 flex items-center justify-center">
+        <p className="text-muted-foreground">Select forces to visualize their network</p>
       </div>
     )
   }
@@ -133,7 +132,7 @@ export default function ForceNetwork({ forces, width = 600, height = 400 }: Forc
       ref={canvasRef}
       width={width}
       height={height}
-      className="w-full border border-slate-700 rounded-lg bg-slate-900/50"
+      className="w-full border border-border rounded-lg bg-muted/50"
     />
   )
 }

@@ -5,6 +5,11 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { CheckCircle2, LayoutDashboard, ListChecks, TrendingUp, Target, GitBranch, Crosshair, Grid3x3 } from "lucide-react";
 import { getTools, type ToolKey } from "@/modules/matrix-lab/suite";
+import { SectionPdfButton } from "@/components/suite/report-menu";
+import { BookOpen, Upload } from "lucide-react";
+import { loadCase } from "@/lib/suite/case-loaders";
+
+const CASE_FOR: Record<ToolKey, string> = { SWOT: "swot", IFE: "ife", EFE: "efe", CPM: "cpm", BCG: "bcg", SPACE: "space", QSPM: "qspm" };
 import { cn } from "@/lib/utils";
 
 const BASE = "/sim/matrix-lab";
@@ -30,6 +35,7 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const count = navItems.filter((n) => done[n.key]).length;
+  const active = navItems.find((n) => pathname === BASE + n.path);
 
   return (
     <div className="bg-background">
@@ -72,7 +78,27 @@ const Layout = ({ children }: { children: React.ReactNode }) => {
         </aside>
 
         <main className="min-w-0 flex-1 p-4 sm:p-6">
-          <div className="mx-auto max-w-6xl">{children}</div>
+          <div className="mx-auto max-w-6xl">
+            {active && (
+              <div className="mb-4 flex flex-wrap items-center justify-end gap-2">
+                <Link href={`/cases/${CASE_FOR[active.key]}`} className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-semibold shadow-sm transition hover:border-primary/40 hover:bg-muted">
+                  <BookOpen className="h-3.5 w-3.5 text-secondary" /> {active.label} case
+                </Link>
+                <button
+                  onClick={() => {
+                    if (!window.confirm(`Load the ${active.label} case data? It replaces what you have entered in this tool.`)) return;
+                    const href = loadCase(CASE_FOR[active.key]);
+                    if (href) window.location.assign(href);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-xs font-semibold text-primary transition hover:bg-primary/10"
+                >
+                  <Upload className="h-3.5 w-3.5" /> Load case data
+                </button>
+                {done[active.key] ? <SectionPdfButton id="matrix-lab" section={active.key.toLowerCase()} label={`${active.label} PDF`} /> : null}
+              </div>
+            )}
+            {children}
+          </div>
         </main>
       </div>
     </div>

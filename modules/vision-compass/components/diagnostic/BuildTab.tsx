@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { usePersistentState } from "@/lib/suite/store";
+import { reportSection, usePersistentState } from "@/lib/suite/store";
+import { SectionPdfButton } from "@/components/suite/report-menu";
 
 const STEPS = [
   { label: "Company / Organization Name", type: "input" as const, placeholder: "e.g., Acme Corp" },
@@ -43,6 +44,14 @@ const BuildTab = () => {
       const analysis = `This draft addresses key mission components: Customers (${customers.trim() || "defined broadly"}), Products/Services (${products.trim() || "general"}), ${markets.trim() ? `Markets (${markets.trim()}), ` : ""}${values.trim() ? "Philosophy, " : ""}Self-Concept, Public Image, and Employees. The vision establishes a future-oriented aspirational statement that can serve as a stable attractor for organizational behavior.`;
 
       setDraft({ vision, mission, analysis });
+      reportSection("vision-compass", {
+        id: "build",
+        title: "Statement builder: new vision and mission",
+        headline: `Draft statements built for ${answers[0] || "the organisation"}.`,
+        metrics: [{ label: "Draft vision", value: vision }, { label: "Draft mission", value: mission }],
+        highlights: [analysis],
+        tables: [{ title: "Builder inputs", columns: ["Question", "Answer"], rows: STEPS.map((st, i) => [st.label, answers[i] || "-"]) }],
+      }, ["diagnose", "build"]);
       setGenerating(false);
     }, 1500);
   };
@@ -134,6 +143,9 @@ const BuildTab = () => {
           <div className="bg-card border border-border rounded-lg p-5">
             <h4 className="text-[11px] font-semibold text-ink-muted tracking-[0.06em] uppercase mb-2">Component Analysis</h4>
             <p className="text-[13px] text-ink-muted leading-relaxed">{draft.analysis}</p>
+          </div>
+          <div className="flex justify-end">
+            <SectionPdfButton id="vision-compass" section="build" label="Download builder PDF" />
           </div>
         </div>
       )}

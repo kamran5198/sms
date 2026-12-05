@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
-import { attachAI, reportResult, usePersistentState, useSuite } from "@/lib/suite/store";
+import { attachSectionAI, reportResult, usePersistentState, useSuite } from "@/lib/suite/store";
+import { SectionPdfButton } from "@/components/suite/report-menu";
 import { askAI, sourceLabel } from "@/lib/suite/ai";
 import { Markdown } from "@/components/suite/markdown";
 
@@ -92,7 +93,8 @@ const DiagnoseTab = () => {
   const [analyzing, setAnalyzing] = useState(false);
   const [results, setResults] = usePersistentState<ReturnType<typeof analyzeStatement> | null>("vision-compass:results", null);
   const [aiBusy, setAiBusy] = useState(false);
-  const saved = useSuite().results["vision-compass"];
+  const savedResult = useSuite().results["vision-compass"];
+  const saved = savedResult?.sections?.find(x => x.id === "diagnose");
 
   useEffect(() => {
     if (!results) return;
@@ -114,13 +116,24 @@ const DiagnoseTab = () => {
         missingV.length ? `Missing vision traits: ${missingV.join(", ")}.` : "All five vision traits are present.",
         missingM.length ? `Missing mission components: ${missingM.join(", ")}.` : "All nine mission components are present.",
       ],
-      tables: [{
+      sections: [{
+        id: "diagnose",
+        title: "Statement diagnosis",
+        headline: `${getScoreLabel(results.totalScore).title}: score ${results.totalScore}/100.`,
+        metrics: [
+          { label: "Statement strength (0-100)", value: results.totalScore },
+          { label: "Vision traits present", value: `${results.visionScore} of 5` },
+          { label: "Mission components present", value: `${results.missionScore} of 9` },
+        ],
+        highlights: [vision ? `Vision: "${vision}"` : "No vision statement entered.", mission ? `Mission: "${mission}"` : "No mission statement entered."],
+        tables: [{
         title: "Component checklist",
         columns: ["Type", "Component", "Present"],
         rows: [
           ...results.visionResults.map(r => ["Vision trait", r.name, r.present ? "Yes" : "No"]),
           ...results.missionResults.map(r => ["Mission component", r.name, r.present ? "Yes" : "No"]),
         ],
+      }],
       }],
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -133,7 +146,7 @@ const DiagnoseTab = () => {
       vision, mission, visionScore: results.visionScore, missionScore: results.missionScore, totalScore: results.totalScore,
       missing: [...results.visionResults, ...results.missionResults].filter(r => !r.present).map(r => r.name),
     }});
-    attachAI("vision-compass", a.text, a.source);
+    attachSectionAI("vision-compass", "diagnose", "Statement diagnosis", a.text, a.source);
     setAiBusy(false);
   };
 
@@ -404,6 +417,9 @@ const DiagnoseTab = () => {
                 <p className="mt-3 text-[11px] text-ink-faint">Source: {sourceLabel(saved.ai.source)}</p>
               </div>
             )}
+            <div className="mt-5 flex justify-end border-t border-border pt-4">
+              <SectionPdfButton id="vision-compass" section="diagnose" label="Download diagnosis PDF" />
+            </div>
           </div>
         </div>
       )}

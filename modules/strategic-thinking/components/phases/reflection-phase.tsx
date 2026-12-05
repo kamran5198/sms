@@ -9,6 +9,7 @@ import AIAdvisor from "../ai-advisor"
 import { Download } from "lucide-react"
 import { useEffect } from "react"
 import { reportResult } from "@/lib/suite/store"
+import { SectionPdfButton } from "@/components/suite/report-menu"
 
 export default function ReflectionPhase() {
   const { gameState, nextPhase, resetGame } = useGame()
@@ -57,6 +58,24 @@ export default function ReflectionPhase() {
         `Forces scanned: ${gameState.selectedForces.map((f) => `${f.name}${f.complexity ? ` (${f.complexity})` : ""}`).join(", ") || "none"}.`,
         gameState.selectedDecision ? `Decision: ${gameState.selectedDecision.title}. ${gameState.selectedDecision.futureImplications ?? ""}` : "No decision recorded.",
         gameState.shockEvent ? `Shock absorbed: ${gameState.shockEvent.title}.` : "No shock event this round.",
+      ],
+      sections: [
+        {
+          id: `round-${gameState.round}`,
+          title: `Round ${gameState.round}: scan, decide, absorb`,
+          headline: `Strategic balance ${balance}/100 at the end of round ${gameState.round}.`,
+          metrics: [
+            { label: "Profitability", value: m.profitability },
+            { label: "Innovation", value: m.innovation },
+            { label: "Adaptability", value: m.adaptability },
+            { label: "Stakeholder satisfaction", value: m.stakeholderSatisfaction },
+          ],
+          highlights: [
+            `Forces scanned: ${gameState.selectedForces.map((f) => `${f.name}${f.complexity ? ` (${f.complexity})` : ""}`).join(", ") || "none"}.`,
+            gameState.selectedDecision ? `Decision: ${gameState.selectedDecision.title}.` : "No decision recorded.",
+            gameState.shockEvent ? `Shock: ${gameState.shockEvent.title}.` : "No shock event.",
+          ],
+        },
       ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -135,69 +154,69 @@ export default function ReflectionPhase() {
   return (
     <div className="space-y-6">
       <div className="text-center mb-8">
-        <h2 className="text-2xl font-bold text-white mb-2">Reflection & Learning Phase</h2>
-        <p className="text-slate-300">
+        <h2 className="text-2xl font-bold text-foreground mb-2">Reflection & Learning Phase</h2>
+        <p className="text-foreground/80">
           Review your decisions and understand the interconnected impacts of your choices.
         </p>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <Card className="bg-slate-800/50 border-slate-700 p-4">
-          <p className="text-sm text-slate-400 mb-1">Strategic Awareness</p>
-          <p className="text-2xl font-bold text-cyan-400">{gameState.strategicAwarenessScore}</p>
+        <Card className="bg-card border-border p-4">
+          <p className="text-sm text-muted-foreground mb-1">Strategic Awareness</p>
+          <p className="text-2xl font-bold text-primary">{gameState.strategicAwarenessScore}</p>
         </Card>
-        <Card className="bg-slate-800/50 border-slate-700 p-4">
-          <p className="text-sm text-slate-400 mb-1">Complexity Bonus</p>
-          <p className="text-2xl font-bold text-purple-400">{gameState.complexityScore}</p>
+        <Card className="bg-card border-border p-4">
+          <p className="text-sm text-muted-foreground mb-1">Complexity Bonus</p>
+          <p className="text-2xl font-bold text-violet-700">{gameState.complexityScore}</p>
         </Card>
-        <Card className="bg-slate-800/50 border-slate-700 p-4">
-          <p className="text-sm text-slate-400 mb-1">Total Score</p>
-          <p className="text-2xl font-bold text-green-400">{totalScore}</p>
+        <Card className="bg-card border-border p-4">
+          <p className="text-sm text-muted-foreground mb-1">Total Score</p>
+          <p className="text-2xl font-bold text-emerald-600">{totalScore}</p>
         </Card>
       </div>
 
       {gameState.shockEvent && (
-        <Card className="bg-red-900/20 border-red-500/50 p-4">
-          <h3 className="font-bold text-red-400 mb-2">Shock Event This Round</h3>
-          <p className="text-sm text-slate-300 mb-2">{gameState.shockEvent.title}</p>
-          <p className="text-xs text-slate-400">{gameState.shockEvent.description}</p>
+        <Card className="bg-red-50 border-red-200 p-4">
+          <h3 className="font-bold text-red-600 mb-2">Shock Event This Round</h3>
+          <p className="text-sm text-foreground/80 mb-2">{gameState.shockEvent.title}</p>
+          <p className="text-xs text-muted-foreground">{gameState.shockEvent.description}</p>
         </Card>
       )}
 
       <AIAdvisor />
 
-      <Card className="bg-slate-800/50 border-slate-700 p-6">
-        <h3 className="font-bold text-white mb-4">Force Network Interconnections</h3>
-        <p className="text-sm text-slate-400 mb-4">
+      <Card className="bg-card border-border p-6">
+        <h3 className="font-bold text-foreground mb-4">Force Network Interconnections</h3>
+        <p className="text-sm text-muted-foreground mb-4">
           This network shows how the environmental forces you identified interact with each other. Thicker connections
           indicate stronger interdependencies.
         </p>
         <ForceNetwork forces={gameState.selectedForces} width={600} height={400} />
       </Card>
 
-      <Card className="bg-slate-800/50 border-slate-700 p-6">
-        <h3 className="font-bold text-white mb-4">Performance Metrics</h3>
+      <Card className="bg-card border-border p-6">
+        <h3 className="font-bold text-foreground mb-4">Performance Metrics</h3>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={chartData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#475569" />
-            <XAxis dataKey="name" stroke="#94a3b8" />
-            <YAxis stroke="#94a3b8" />
+            <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+            <XAxis dataKey="name" stroke="var(--muted-foreground)" />
+            <YAxis stroke="var(--muted-foreground)" />
             <Tooltip
               contentStyle={{
-                backgroundColor: "#1e293b",
-                border: "1px solid #475569",
+                backgroundColor: "var(--card)",
+                border: "1px solid var(--border)",
                 borderRadius: "8px",
               }}
-              labelStyle={{ color: "#e2e8f0" }}
+              labelStyle={{ color: "var(--foreground)" }}
             />
-            <Bar dataKey="value" fill="#06b6d4" radius={[8, 8, 0, 0]} />
+            <Bar dataKey="value" fill="var(--primary)" radius={[8, 8, 0, 0]} />
           </BarChart>
         </ResponsiveContainer>
       </Card>
 
-      <Card className="bg-slate-800/50 border-slate-700 p-4">
-        <h3 className="font-bold text-white mb-3">Key Insights</h3>
-        <div className="space-y-2 text-sm text-slate-300">
+      <Card className="bg-card border-border p-4">
+        <h3 className="font-bold text-foreground mb-3">Key Insights</h3>
+        <div className="space-y-2 text-sm text-foreground/80">
           <p>
             ✓ You identified {gameState.selectedForces.length} environmental forces, earning{" "}
             {gameState.strategicAwarenessScore} awareness points.
@@ -207,28 +226,29 @@ export default function ReflectionPhase() {
             demonstrating non-linear thinking.
           </p>
           <p>
-            ✓ Your decision: <span className="text-cyan-400 font-semibold">{gameState.selectedDecision?.title}</span>
+            ✓ Your decision: <span className="text-primary font-semibold">{gameState.selectedDecision?.title}</span>
           </p>
-          <p className="mt-3 text-slate-400">
+          <p className="mt-3 text-muted-foreground">
             Strategic insight: The interconnection between {gameState.selectedForces.map((f) => f.name).join(", ")}{" "}
             shaped your outcomes. Non-linear thinking means recognizing these ripple effects across systems.
           </p>
         </div>
       </Card>
 
-      <div className="flex justify-between items-center mt-8 gap-2">
+      <div className="flex flex-wrap justify-between items-center mt-8 gap-2">
         <Button
           onClick={resetGame}
           variant="outline"
-          className="border-slate-600 text-slate-300 hover:bg-slate-800 bg-transparent"
+          className="border-border text-foreground/80 hover:bg-card bg-transparent"
         >
           Start New Game
         </Button>
-        <Button onClick={downloadPDF} className="bg-purple-600 hover:bg-purple-700 text-white flex items-center gap-2">
+        <SectionPdfButton id="strategic-thinking" section={`round-${gameState.round}`} label={`Round ${gameState.round} PDF`} className="h-10 px-4 text-sm" />
+        <Button onClick={downloadPDF} className="bg-secondary hover:bg-secondary/90 text-white flex items-center gap-2">
           <Download size={18} />
           Download Report (PDF)
         </Button>
-        <Button onClick={nextPhase} className="bg-cyan-600 hover:bg-cyan-700 text-white">
+        <Button onClick={nextPhase} className="bg-primary hover:bg-primary/90 text-white">
           Next Round
         </Button>
       </div>

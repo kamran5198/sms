@@ -14,7 +14,7 @@ export default function Home() {
 
   const restart = () => {
     if (!window.confirm("Start a new analysis? Your current matrices will be cleared.")) return
-    ;["profile", "step", "data"].forEach((k) => localStorage.removeItem(`stratsim:state:strategic-analysis:${k}`))
+    ;["profile", "step", "data", "case-seed"].forEach((k) => localStorage.removeItem(`stratsim:state:strategic-analysis:${k}`))
     clearResult("strategic-analysis")
     window.location.reload()
   }
@@ -23,7 +23,7 @@ export default function Home() {
     <div className="relative">
       <button
         onClick={restart}
-        className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800/80 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-700 md:right-8 md:top-8"
+        className="absolute right-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs text-foreground/80 hover:bg-muted md:right-8 md:top-8"
       >
         <RotateCcw className="h-3.5 w-3.5" /> New analysis
       </button>

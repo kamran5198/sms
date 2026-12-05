@@ -4,6 +4,15 @@ import { reportResult, type ReportTable } from "@/lib/suite/store"
 
 export type ToolKey = "SWOT" | "IFE" | "EFE" | "CPM" | "BCG" | "SPACE" | "QSPM"
 export const TOOL_ORDER: ToolKey[] = ["SWOT", "IFE", "EFE", "CPM", "BCG", "SPACE", "QSPM"]
+export const TITLES: Record<ToolKey, string> = {
+  SWOT: "SWOT analysis",
+  IFE: "IFE matrix: internal factors",
+  EFE: "EFE matrix: external factors",
+  CPM: "Competitive Profile Matrix",
+  BCG: "BCG growth-share matrix",
+  SPACE: "SPACE matrix",
+  QSPM: "QSPM: strategy choice",
+}
 
 interface ToolSummary {
   headline: string
@@ -35,11 +44,6 @@ function publish(tools: Tools) {
   window.dispatchEvent(new Event("matrix-lab-tools"))
   const done = TOOL_ORDER.filter((k) => tools[k])
   if (!done.length) return
-  const ai = done
-    .filter((k) => tools[k]!.ai?.text)
-    .map((k) => `### ${k}\n${tools[k]!.ai!.text}`)
-    .join("\n\n")
-  const sources = [...new Set(done.map((k) => tools[k]!.ai?.source).filter(Boolean))]
   reportResult("matrix-lab", {
     status: done.length >= 5 ? "completed" : "in-progress",
     score: Math.round((done.length / TOOL_ORDER.length) * 100),
@@ -52,8 +56,16 @@ function publish(tools: Tools) {
       ...done.map((k) => ({ label: k, value: tools[k]!.metric })),
     ],
     highlights: done.flatMap((k) => [`${k}: ${tools[k]!.headline}`, ...(tools[k]!.highlights ?? []).slice(0, 2)]),
-    tables: done.map((k) => tools[k]!.table).filter(Boolean) as ReportTable[],
-    ...(ai ? { ai: { text: ai, source: sources.join(", ") } } : {}),
+    keepSections: [],
+    sections: done.map((k) => ({
+      id: k.toLowerCase(),
+      title: TITLES[k],
+      headline: tools[k]!.headline,
+      metrics: [{ label: k, value: tools[k]!.metric }],
+      highlights: tools[k]!.highlights,
+      tables: tools[k]!.table ? [tools[k]!.table!] : [],
+      ai: tools[k]!.ai,
+    })),
   })
 }
 

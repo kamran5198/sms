@@ -12,15 +12,15 @@ interface QuestionCardProps {
 
 export default function QuestionCard({ question, score, onScoreChange }: QuestionCardProps) {
   const frameworkColors = {
-    RBV: "bg-blue-50 dark:bg-blue-950 border-blue-200 dark:border-blue-800",
-    DC: "bg-purple-50 dark:bg-purple-950 border-purple-200 dark:border-purple-800",
-    CAS: "bg-emerald-50 dark:bg-emerald-950 border-emerald-200 dark:border-emerald-800",
+    RBV: "bg-blue-50 border-blue-200",
+    DC: "bg-purple-50 border-purple-200",
+    CAS: "bg-emerald-50 border-emerald-200",
   }
 
   const frameworkBadgeColors = {
-    RBV: "bg-blue-100 dark:bg-blue-900 text-blue-800 dark:text-blue-200",
-    DC: "bg-purple-100 dark:bg-purple-900 text-purple-800 dark:text-purple-200",
-    CAS: "bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200",
+    RBV: "bg-blue-100 text-blue-800",
+    DC: "bg-purple-100 text-purple-800",
+    CAS: "bg-emerald-100 text-emerald-800",
   }
 
   return (
@@ -34,17 +34,17 @@ export default function QuestionCard({ question, score, onScoreChange }: Questio
               >
                 {question.framework}
               </span>
-              <span className="text-sm font-medium text-slate-600 dark:text-slate-400">{question.indicator}</span>
+              <span className="text-sm font-medium text-muted-foreground">{question.indicator}</span>
             </div>
             <CardTitle className="text-xl">{question.question}</CardTitle>
           </div>
         </div>
       </CardHeader>
       <CardContent className="space-y-6">
-        <p className="text-slate-600 dark:text-slate-400 leading-relaxed">{question.description}</p>
+        <p className="text-muted-foreground leading-relaxed">{question.description}</p>
 
         <div className="space-y-4">
-          <label className="text-sm font-semibold text-slate-900 dark:text-white">
+          <label className="text-sm font-semibold text-foreground">
             Rate your response (1 = Strongly Disagree, 5 = Strongly Agree)
           </label>
           <ScaleSelector value={score} onChange={onScoreChange} />

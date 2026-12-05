@@ -48,13 +48,13 @@ export default function HelpModal({ isOpen, onClose, frameworkType }: HelpModalP
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <Card className="w-full max-w-md border-slate-200 dark:border-slate-800">
+      <Card className="w-full max-w-md border-border">
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle>{help?.title || "Help"}</CardTitle>
             <button
               onClick={onClose}
-              className="text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              className="text-muted-foreground hover:text-foreground"
             >
               ✕
             </button>
@@ -63,19 +63,19 @@ export default function HelpModal({ isOpen, onClose, frameworkType }: HelpModalP
         <CardContent className="space-y-4">
           {help && (
             <>
-              <p className="text-slate-600 dark:text-slate-400">{help.description}</p>
+              <p className="text-muted-foreground">{help.description}</p>
               <div>
-                <h4 className="font-semibold text-slate-900 dark:text-white mb-2">Tips:</h4>
+                <h4 className="font-semibold text-foreground mb-2">Tips:</h4>
                 <ul className="space-y-2">
                   {help.tips.map((tip, idx) => (
-                    <li key={idx} className="flex gap-2 text-sm text-slate-600 dark:text-slate-400">
-                      <span className="text-blue-600 dark:text-blue-400 flex-shrink-0">•</span>
+                    <li key={idx} className="flex gap-2 text-sm text-muted-foreground">
+                      <span className="text-primary flex-shrink-0">•</span>
                       <span>{tip}</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <Button onClick={onClose} className="w-full bg-blue-600 hover:bg-blue-700 text-white">
+              <Button onClick={onClose} className="w-full bg-primary hover:bg-primary/90 text-white">
                 Got it
               </Button>
             </>

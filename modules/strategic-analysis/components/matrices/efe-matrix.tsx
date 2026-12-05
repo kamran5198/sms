@@ -17,8 +17,17 @@ interface EFEData {
   threats: Factor[]
 }
 
+
+const caseSeed = (): any => {
+  try {
+    return JSON.parse(localStorage.getItem("stratsim:state:strategic-analysis:case-seed") || "null")
+  } catch {
+    return null
+  }
+}
+
 export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) => void }) {
-  const [opportunities, setOpportunities] = useState<Factor[]>([
+  const [opportunities, setOpportunities] = useState<Factor[]>(() => caseSeed()?.efe?.opportunities ?? [
     { id: "opp-0", name: "Growing market demand", weight: 0.15, rating: 4 },
     { id: "opp-1", name: "New technology adoption", weight: 0.12, rating: 3 },
     { id: "opp-2", name: "Strategic partnerships", weight: 0.1, rating: 3 },
@@ -26,7 +35,7 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
     { id: "opp-4", name: "", weight: 0, rating: 1 },
   ])
 
-  const [threats, setThreats] = useState<Factor[]>([
+  const [threats, setThreats] = useState<Factor[]>(() => caseSeed()?.efe?.threats ?? [
     { id: "threat-0", name: "Increased competition", weight: 0.2, rating: 2 },
     { id: "threat-1", name: "Regulatory changes", weight: 0.15, rating: 2 },
     { id: "threat-2", name: "Economic downturn", weight: 0.12, rating: 1 },
@@ -111,17 +120,17 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white mb-2">External Factor Evaluation Matrix (EFE)</h2>
-        <p className="text-slate-400">Identify and evaluate external opportunities and threats</p>
-        <p className="text-xs text-slate-500 mt-2">Note: Total weight of all factors must equal 1.0</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">External Factor Evaluation Matrix (EFE)</h2>
+        <p className="text-muted-foreground">Identify and evaluate external opportunities and threats</p>
+        <p className="text-xs text-muted-foreground mt-2">Note: Total weight of all factors must equal 1.0</p>
       </div>
 
       {errors.length > 0 && (
-        <div className="bg-red-900/20 border border-red-700 rounded-lg p-4">
-          <p className="text-red-400 font-semibold mb-2">Validation Errors:</p>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-600 font-semibold mb-2">Validation Errors:</p>
           <ul className="list-disc list-inside space-y-1">
             {errors.map((error, i) => (
-              <li key={i} className="text-red-300 text-sm">
+              <li key={i} className="text-red-700 text-sm">
                 {error}
               </li>
             ))}
@@ -131,7 +140,7 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
 
       {/* Opportunities Section */}
       <div>
-        <h3 className="text-lg font-semibold text-white mb-4">Opportunities</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-4">Opportunities</h3>
         <MatrixTable
           factors={opportunities}
           onUpdate={(id, field, value) => updateFactor("opportunities", id, field, value)}
@@ -143,7 +152,7 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
 
       {/* Threats Section */}
       <div>
-        <h3 className="text-lg font-semibold text-white mb-4">Threats</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-4">Threats</h3>
         <MatrixTable
           factors={threats}
           onUpdate={(id, field, value) => updateFactor("threats", id, field, value)}
@@ -155,41 +164,41 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
 
       {/* Summary */}
       <Card
-        className={`p-4 border-2 ${isWeightValid ? "bg-green-900/20 border-green-600" : "bg-red-900/20 border-red-600"}`}
+        className={`p-4 border-2 ${isWeightValid ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}`}
       >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <p className="text-slate-400 text-sm">Opportunities Weight</p>
-            <p className="text-xl font-bold text-blue-400">{oppWeight.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Opportunities Weight</p>
+            <p className="text-xl font-bold text-primary">{oppWeight.toFixed(3)}</p>
           </div>
           <div>
-            <p className="text-slate-400 text-sm">Opportunities Score</p>
-            <p className="text-xl font-bold text-blue-300">{oppScore.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Opportunities Score</p>
+            <p className="text-xl font-bold text-primary">{oppScore.toFixed(3)}</p>
           </div>
           <div>
-            <p className="text-slate-400 text-sm">Threats Weight</p>
-            <p className="text-xl font-bold text-orange-400">{threatWeight.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Threats Weight</p>
+            <p className="text-xl font-bold text-orange-600">{threatWeight.toFixed(3)}</p>
           </div>
           <div>
-            <p className="text-slate-400 text-sm">Threats Score</p>
-            <p className="text-xl font-bold text-orange-300">{threatScore.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Threats Score</p>
+            <p className="text-xl font-bold text-orange-700">{threatScore.toFixed(3)}</p>
           </div>
           <div className="md:col-span-2">
-            <p className="text-slate-400 text-sm">Total Weight</p>
-            <p className={`text-xl font-bold ${isWeightValid ? "text-green-400" : "text-red-400"}`}>
+            <p className="text-muted-foreground text-sm">Total Weight</p>
+            <p className={`text-xl font-bold ${isWeightValid ? "text-emerald-600" : "text-red-600"}`}>
               {totalWeight.toFixed(3)}
             </p>
           </div>
           <div className="md:col-span-2">
-            <p className="text-slate-400 text-sm">Total EFE Score</p>
-            <p className="text-xl font-bold text-green-400">{totalScore.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Total EFE Score</p>
+            <p className="text-xl font-bold text-emerald-600">{totalScore.toFixed(3)}</p>
           </div>
         </div>
       </Card>
 
-      <div className="bg-blue-900/20 border border-blue-600 rounded-lg p-4 mb-4">
-        <p className="text-blue-300 text-sm font-semibold mb-2">How to fill this matrix:</p>
-        <ul className="text-blue-200 text-xs space-y-1 list-disc list-inside">
+      <div className="bg-blue-50 border border-primary rounded-lg p-4 mb-4">
+        <p className="text-primary text-sm font-semibold mb-2">How to fill this matrix:</p>
+        <ul className="text-primary text-xs space-y-1 list-disc list-inside">
           <li>Add 5-10 opportunities and 5-10 threats</li>
           <li>Assign weights to each factor (0.00 to 1.00)</li>
           <li>Total weight of ALL factors must equal exactly 1.0</li>
@@ -205,8 +214,8 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
         disabled={!isWeightValid}
         className={`w-full font-semibold py-2 rounded-lg transition-all ${
           isWeightValid
-            ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-            : "bg-slate-600 text-slate-400 cursor-not-allowed"
+            ? "bg-primary hover:bg-primary/90 text-white cursor-pointer"
+            : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >
         {isWeightValid ? "Continue to IFE Matrix ✓" : "Fill all weights to continue (Total must = 1.0)"}

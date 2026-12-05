@@ -17,8 +17,17 @@ interface IFEData {
   weaknesses: Factor[]
 }
 
+
+const caseSeed = (): any => {
+  try {
+    return JSON.parse(localStorage.getItem("stratsim:state:strategic-analysis:case-seed") || "null")
+  } catch {
+    return null
+  }
+}
+
 export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) => void }) {
-  const [strengths, setStrengths] = useState<Factor[]>([
+  const [strengths, setStrengths] = useState<Factor[]>(() => caseSeed()?.ife?.strengths ?? [
     { id: "str-0", name: "Strong brand reputation", weight: 0.15, rating: 4 },
     { id: "str-1", name: "Skilled workforce", weight: 0.12, rating: 3 },
     { id: "str-2", name: "Advanced technology", weight: 0.1, rating: 3 },
@@ -26,7 +35,7 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
     { id: "str-4", name: "", weight: 0, rating: 1 },
   ])
 
-  const [weaknesses, setWeaknesses] = useState<Factor[]>([
+  const [weaknesses, setWeaknesses] = useState<Factor[]>(() => caseSeed()?.ife?.weaknesses ?? [
     { id: "weak-0", name: "Limited market reach", weight: 0.18, rating: 2 },
     { id: "weak-1", name: "High operational costs", weight: 0.15, rating: 2 },
     { id: "weak-2", name: "Outdated infrastructure", weight: 0.12, rating: 1 },
@@ -111,17 +120,17 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white mb-2">Internal Factor Evaluation Matrix (IFE)</h2>
-        <p className="text-slate-400">Identify and evaluate internal strengths and weaknesses</p>
-        <p className="text-xs text-slate-500 mt-2">Note: Total weight of all factors must equal 1.0</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Internal Factor Evaluation Matrix (IFE)</h2>
+        <p className="text-muted-foreground">Identify and evaluate internal strengths and weaknesses</p>
+        <p className="text-xs text-muted-foreground mt-2">Note: Total weight of all factors must equal 1.0</p>
       </div>
 
       {errors.length > 0 && (
-        <div className="bg-red-900/20 border border-red-700 rounded-lg p-4">
-          <p className="text-red-400 font-semibold mb-2">Validation Errors:</p>
+        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
+          <p className="text-red-600 font-semibold mb-2">Validation Errors:</p>
           <ul className="list-disc list-inside space-y-1">
             {errors.map((error, i) => (
-              <li key={i} className="text-red-300 text-sm">
+              <li key={i} className="text-red-700 text-sm">
                 {error}
               </li>
             ))}
@@ -131,7 +140,7 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
 
       {/* Strengths Section */}
       <div>
-        <h3 className="text-lg font-semibold text-white mb-4">Strengths</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-4">Strengths</h3>
         <MatrixTable
           factors={strengths}
           onUpdate={(id, field, value) => updateFactor("strengths", id, field, value)}
@@ -143,7 +152,7 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
 
       {/* Weaknesses Section */}
       <div>
-        <h3 className="text-lg font-semibold text-white mb-4">Weaknesses</h3>
+        <h3 className="text-lg font-semibold text-foreground mb-4">Weaknesses</h3>
         <MatrixTable
           factors={weaknesses}
           onUpdate={(id, field, value) => updateFactor("weaknesses", id, field, value)}
@@ -155,41 +164,41 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
 
       {/* Summary */}
       <Card
-        className={`p-4 border-2 ${isWeightValid ? "bg-green-900/20 border-green-600" : "bg-red-900/20 border-red-600"}`}
+        className={`p-4 border-2 ${isWeightValid ? "bg-green-50 border-green-200" : "bg-red-50 border-red-200"}`}
       >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div>
-            <p className="text-slate-400 text-sm">Strengths Weight</p>
-            <p className="text-xl font-bold text-green-400">{strWeight.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Strengths Weight</p>
+            <p className="text-xl font-bold text-emerald-600">{strWeight.toFixed(3)}</p>
           </div>
           <div>
-            <p className="text-slate-400 text-sm">Strengths Score</p>
-            <p className="text-xl font-bold text-green-300">{strScore.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Strengths Score</p>
+            <p className="text-xl font-bold text-emerald-700">{strScore.toFixed(3)}</p>
           </div>
           <div>
-            <p className="text-slate-400 text-sm">Weaknesses Weight</p>
-            <p className="text-xl font-bold text-red-400">{weakWeight.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Weaknesses Weight</p>
+            <p className="text-xl font-bold text-red-600">{weakWeight.toFixed(3)}</p>
           </div>
           <div>
-            <p className="text-slate-400 text-sm">Weaknesses Score</p>
-            <p className="text-xl font-bold text-red-300">{weakScore.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Weaknesses Score</p>
+            <p className="text-xl font-bold text-red-700">{weakScore.toFixed(3)}</p>
           </div>
           <div className="md:col-span-2">
-            <p className="text-slate-400 text-sm">Total Weight</p>
-            <p className={`text-xl font-bold ${isWeightValid ? "text-green-400" : "text-red-400"}`}>
+            <p className="text-muted-foreground text-sm">Total Weight</p>
+            <p className={`text-xl font-bold ${isWeightValid ? "text-emerald-600" : "text-red-600"}`}>
               {totalWeight.toFixed(3)}
             </p>
           </div>
           <div className="md:col-span-2">
-            <p className="text-slate-400 text-sm">Total IFE Score</p>
-            <p className="text-xl font-bold text-green-400">{totalScore.toFixed(3)}</p>
+            <p className="text-muted-foreground text-sm">Total IFE Score</p>
+            <p className="text-xl font-bold text-emerald-600">{totalScore.toFixed(3)}</p>
           </div>
         </div>
       </Card>
 
-      <div className="bg-blue-900/20 border border-blue-600 rounded-lg p-4 mb-4">
-        <p className="text-blue-300 text-sm font-semibold mb-2">How to fill this matrix:</p>
-        <ul className="text-blue-200 text-xs space-y-1 list-disc list-inside">
+      <div className="bg-blue-50 border border-primary rounded-lg p-4 mb-4">
+        <p className="text-primary text-sm font-semibold mb-2">How to fill this matrix:</p>
+        <ul className="text-primary text-xs space-y-1 list-disc list-inside">
           <li>Add 5-10 strengths and 5-10 weaknesses</li>
           <li>Assign weights to each factor (0.00 to 1.00)</li>
           <li>Total weight of ALL factors must equal exactly 1.0</li>
@@ -205,8 +214,8 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
         disabled={!isWeightValid}
         className={`w-full font-semibold py-2 rounded-lg transition-all ${
           isWeightValid
-            ? "bg-blue-600 hover:bg-blue-700 text-white cursor-pointer"
-            : "bg-slate-600 text-slate-400 cursor-not-allowed"
+            ? "bg-primary hover:bg-primary/90 text-white cursor-pointer"
+            : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >
         {isWeightValid ? "Continue to CPM Matrix ✓" : "Fill all weights to continue (Total must = 1.0)"}

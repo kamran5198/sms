@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react"
 import { askAI, sourceLabel } from "@/lib/suite/ai"
-import { attachAI, getSuiteState } from "@/lib/suite/store"
+import { attachSectionAI, getSuiteState } from "@/lib/suite/store"
 import { Markdown } from "@/components/suite/markdown"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -113,7 +113,7 @@ Based on this analysis, provide:
 
 Format your response clearly with headers and bullet points.`
 
-      const saved = getSuiteState().results["strategic-analysis"]?.ai
+      const saved = getSuiteState().results["strategic-analysis"]?.sections?.find((x) => x.id === "ai")?.ai
       if (saved?.text && !forceRef.current) {
         setRecommendations(saved.text)
         setSource(saved.source)
@@ -123,7 +123,7 @@ Format your response clearly with headers and bullet points.`
       const a = await askAI({ task: "strategic-analysis", prompt, payload: { ife: ifeScore, efe: efeScore } })
       setRecommendations(a.text)
       setSource(a.source)
-      attachAI("strategic-analysis", a.text, a.source)
+      attachSectionAI("strategic-analysis", "ai", "AI strategic recommendations", a.text, a.source)
     } catch (error) {
       console.error("Error generating recommendations:", error)
       setError("Unable to generate AI recommendations. Please try again.")
@@ -180,48 +180,47 @@ Format your response clearly with headers and bullet points.`
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white mb-2">AI-Powered Strategic Recommendations</h2>
-        <p className="text-slate-400">Personalized recommendations based on your matrix analysis</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">AI-Powered Strategic Recommendations</h2>
+        <p className="text-muted-foreground">Personalized recommendations based on your matrix analysis</p>
       </div>
 
       {loading ? (
-        <Card className="bg-slate-700/50 border-slate-600 p-8 flex items-center justify-center">
+        <Card className="bg-muted/60 border-border p-8 flex items-center justify-center">
           <div className="flex flex-col items-center gap-4">
             <Spinner />
-            <p className="text-slate-300">Analyzing your strategic position...</p>
+            <p className="text-foreground/80">Analyzing your strategic position...</p>
           </div>
         </Card>
       ) : (
         <>
           {error && (
-            <Card className="bg-red-900/20 border-red-700 p-4">
-              <p className="text-red-400 text-sm">{error}</p>
+            <Card className="bg-red-50 border-red-200 p-4">
+              <p className="text-red-600 text-sm">{error}</p>
             </Card>
           )}
 
           {/* AI Recommendations */}
-          <Card className="bg-slate-700/50 border-slate-600 p-6">
+          <Card className="bg-muted/60 border-border p-6">
             <div className="prose prose-invert max-w-none">
-              <Markdown className="text-slate-300">{recommendations}</Markdown>
-              <div className="mt-3 flex items-center justify-between text-[11px] text-slate-500">
+              <Markdown className="text-foreground/80">{recommendations}</Markdown>
+              <div className="mt-3 flex items-center justify-between text-[11px] text-muted-foreground">
                 <span>Source: {sourceLabel(source)}</span>
-                <button onClick={() => { forceRef.current = true; generateRecommendations() }} className="rounded border border-slate-600 px-2.5 py-1 text-slate-300 hover:bg-slate-700">Regenerate</button>
+                <button onClick={() => { forceRef.current = true; generateRecommendations() }} className="rounded border border-border px-2.5 py-1 text-foreground/80 hover:bg-muted">Regenerate</button>
               </div>
             </div>
           </Card>
 
           {/* Strategic Options Selection */}
           <div>
-            <h3 className="text-lg font-semibold text-white mb-4">Select Strategic Options to Pursue</h3>
+            <h3 className="text-lg font-semibold text-foreground mb-4">Select Strategic Options to Pursue</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {strategicOptions.map((option) => (
                 <Card
                   key={option.id}
                   className={`border-2 cursor-pointer transition-all p-4 ${
                     selectedStrategies.includes(option.id)
-                      ? "bg-blue-600/20 border-blue-500"
-                      : "bg-slate-700/50 border-slate-600 hover:border-slate-500"
-                  }`}
+                      ? "bg-primary/20 border-primary"
+                      : "bg-muted/60 border-border hover:border-border"                  }`}
                   onClick={() =>
                     setSelectedStrategies((prev) =>
                       prev.includes(option.id) ? prev.filter((id) => id !== option.id) : [...prev, option.id],
@@ -231,14 +230,14 @@ Format your response clearly with headers and bullet points.`
                   <div className="flex items-start gap-3">
                     <div
                       className={`w-5 h-5 rounded border-2 mt-1 flex items-center justify-center flex-shrink-0 ${
-                        selectedStrategies.includes(option.id) ? "bg-blue-600 border-blue-600" : "border-slate-500"
+                        selectedStrategies.includes(option.id) ? "bg-primary border-primary" : "border-border"
                       }`}
                     >
-                      {selectedStrategies.includes(option.id) && <span className="text-white text-sm">✓</span>}
+                      {selectedStrategies.includes(option.id) && <span className="text-foreground text-sm">✓</span>}
                     </div>
                     <div>
-                      <p className="font-semibold text-white">{option.name}</p>
-                      <p className="text-slate-400 text-sm">{option.description}</p>
+                      <p className="font-semibold text-foreground">{option.name}</p>
+                      <p className="text-muted-foreground text-sm">{option.description}</p>
                     </div>
                   </div>
                 </Card>
@@ -250,13 +249,13 @@ Format your response clearly with headers and bullet points.`
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <Button
                 onClick={() => window.print()}
-                className="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 rounded-lg transition-colors"
+                className="bg-muted hover:bg-muted text-foreground font-semibold py-2 rounded-lg transition-colors"
               >
                 🖨 Print Report
               </Button>
               <Button
                 onClick={downloadJSONReport}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded-lg transition-colors"
+                className="bg-primary hover:bg-primary/90 text-white font-semibold py-2 rounded-lg transition-colors"
               >
                 ⬇ Download JSON
               </Button>

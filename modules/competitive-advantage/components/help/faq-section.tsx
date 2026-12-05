@@ -44,15 +44,15 @@ export default function FAQSection() {
       {faqs.map((faq, idx) => (
         <Card
           key={idx}
-          className="border-slate-200 dark:border-slate-800 cursor-pointer hover:border-slate-300 dark:hover:border-slate-700 transition-colors"
+          className="border-border cursor-pointer hover:border-border transition-colors"
         >
           <button
             onClick={() => setOpenIndex(openIndex === idx ? null : idx)}
             className="w-full text-left p-4 flex items-center justify-between"
           >
-            <h3 className="font-semibold text-slate-900 dark:text-white">{faq.question}</h3>
+            <h3 className="font-semibold text-foreground">{faq.question}</h3>
             <span
-              className={`text-slate-600 dark:text-slate-400 transition-transform ${
+              className={`text-muted-foreground transition-transform ${
                 openIndex === idx ? "rotate-180" : ""
               }`}
             >
@@ -61,7 +61,7 @@ export default function FAQSection() {
           </button>
           {openIndex === idx && (
             <CardContent className="pt-0 pb-4">
-              <p className="text-slate-600 dark:text-slate-400">{faq.answer}</p>
+              <p className="text-muted-foreground">{faq.answer}</p>
             </CardContent>
           )}
         </Card>

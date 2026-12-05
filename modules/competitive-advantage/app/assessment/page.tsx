@@ -57,13 +57,13 @@ export default function AssessmentPage() {
   const allQuestionsAnswered = answeredQuestions === totalQuestions
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-950 dark:to-slate-900">
+    <main className="min-h-screen bg-gradient-to-br from-background to-muted/40">
       {/* Header */}
-      <header className="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 sticky top-[57px] z-30">
+      <header className="border-b border-border bg-card sticky top-[57px] z-30">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Assessment</h1>
-            <span className="text-sm text-slate-600 dark:text-slate-400">
+            <h1 className="text-2xl font-bold text-foreground">Assessment</h1>
+            <span className="text-sm text-muted-foreground">
               Question {currentQuestionIndex + 1} of {totalQuestions}
             </span>
           </div>
@@ -87,7 +87,7 @@ export default function AssessmentPage() {
             variant="outline"
             onClick={handlePrevious}
             disabled={currentQuestionIndex === 0}
-            className="border-slate-200 dark:border-slate-800 bg-transparent"
+            className="border-border bg-transparent"
           >
             Previous
           </Button>
@@ -99,11 +99,10 @@ export default function AssessmentPage() {
                 onClick={() => setCurrentQuestionIndex(idx)}
                 className={`w-8 h-8 rounded text-sm font-medium transition-colors ${
                   responses[q.id] !== undefined
-                    ? "bg-blue-600 text-white"
+                    ? "bg-primary text-white"
                     : idx === currentQuestionIndex
-                      ? "bg-slate-300 dark:bg-slate-700 text-slate-900 dark:text-white"
-                      : "bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-300 dark:hover:bg-slate-700"
-                }`}
+                      ? "bg-border text-foreground"
+                      : "bg-muted text-muted-foreground hover:bg-border"                }`}
               >
                 {idx + 1}
               </button>
@@ -114,7 +113,7 @@ export default function AssessmentPage() {
             <Button
               onClick={handleSubmit}
               disabled={!allQuestionsAnswered}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-white"
             >
               Submit Assessment
             </Button>
@@ -122,7 +121,7 @@ export default function AssessmentPage() {
             <Button
               onClick={handleNext}
               disabled={!isCurrentQuestionAnswered}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-primary hover:bg-primary/90 text-white"
             >
               Next
             </Button>

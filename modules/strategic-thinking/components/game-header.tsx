@@ -14,36 +14,36 @@ export default function GameHeader() {
   }
 
   return (
-    <header className="border-b border-slate-700 bg-slate-900/50 backdrop-blur">
+    <header className="border-b border-border bg-muted/50 backdrop-blur">
       <div className="container mx-auto px-4 py-6">
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-700">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 pb-4 border-b border-border">
           <div>
-            <h1 className="text-4xl font-bold text-white">MindMesh</h1>
-            <p className="text-slate-400">Strategic Decision Simulator</p>
-            <p className="text-sm text-cyan-400 font-semibold mt-2">Designed by Dr. Kamran Hameed</p>
+            <h1 className="text-4xl font-bold text-foreground">MindMesh</h1>
+            <p className="text-muted-foreground">Strategic Decision Simulator</p>
+            <p className="text-sm text-primary font-semibold mt-2">Designed by Dr. Kamran Hameed</p>
           </div>
           <div className="text-right">
-            <p className="text-sm text-slate-400">Round {gameState.round}</p>
-            <p className="text-lg font-semibold text-cyan-400">{phaseLabels[gameState.phase]}</p>
+            <p className="text-sm text-muted-foreground">Round {gameState.round}</p>
+            <p className="text-lg font-semibold text-primary">{phaseLabels[gameState.phase]}</p>
           </div>
         </div>
 
         <div className="grid grid-cols-4 gap-4">
-          <Card className="bg-slate-800/50 border-slate-700 p-3">
-            <p className="text-xs text-slate-400">Profitability</p>
-            <p className="text-xl font-bold text-green-400">{gameState.metrics.profitability}%</p>
+          <Card className="bg-card border-border p-3">
+            <p className="text-xs text-muted-foreground">Profitability</p>
+            <p className="text-xl font-bold text-emerald-600">{gameState.metrics.profitability}%</p>
           </Card>
-          <Card className="bg-slate-800/50 border-slate-700 p-3">
-            <p className="text-xs text-slate-400">Innovation</p>
-            <p className="text-xl font-bold text-blue-400">{gameState.metrics.innovation}%</p>
+          <Card className="bg-card border-border p-3">
+            <p className="text-xs text-muted-foreground">Innovation</p>
+            <p className="text-xl font-bold text-primary">{gameState.metrics.innovation}%</p>
           </Card>
-          <Card className="bg-slate-800/50 border-slate-700 p-3">
-            <p className="text-xs text-slate-400">Adaptability</p>
-            <p className="text-xl font-bold text-purple-400">{gameState.metrics.adaptability}%</p>
+          <Card className="bg-card border-border p-3">
+            <p className="text-xs text-muted-foreground">Adaptability</p>
+            <p className="text-xl font-bold text-violet-700">{gameState.metrics.adaptability}%</p>
           </Card>
-          <Card className="bg-slate-800/50 border-slate-700 p-3">
-            <p className="text-xs text-slate-400">Stakeholder Satisfaction</p>
-            <p className="text-xl font-bold text-orange-400">{gameState.metrics.stakeholderSatisfaction}%</p>
+          <Card className="bg-card border-border p-3">
+            <p className="text-xs text-muted-foreground">Stakeholder Satisfaction</p>
+            <p className="text-xl font-bold text-orange-600">{gameState.metrics.stakeholderSatisfaction}%</p>
           </Card>
         </div>
       </div>

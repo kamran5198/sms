@@ -5,7 +5,7 @@ import { Brain, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { supabase, sourceLabel } from '@/lib/suite/ai';
-import { attachAI, useSuite } from '@/lib/suite/store';
+import { attachSectionAI, useSuite } from '@/lib/suite/store';
 import { Markdown } from '@/components/suite/markdown';
 import { toast } from '@/hooks/use-toast';
 
@@ -15,7 +15,7 @@ interface AIAnalysisProps {
 }
 
 export const AIAnalysis = ({ entries, totalEntries }: AIAnalysisProps) => {
-  const saved = useSuite().results['pestle']?.ai;
+  const saved = useSuite().results['pestle']?.sections?.find(x => x.id === 'ai-brief')?.ai;
   const analysis = saved?.text ?? '';
   const [loading, setLoading] = useState(false);
 
@@ -37,7 +37,7 @@ export const AIAnalysis = ({ entries, totalEntries }: AIAnalysisProps) => {
 
       if (error) throw error;
 
-      attachAI('pestle', data.analysis, data.source);
+      attachSectionAI('pestle', 'ai-brief', 'AI strategy brief', data.analysis, data.source);
       toast({
         title: "Analysis Complete",
         description: "AI strategic recommendations have been generated.",

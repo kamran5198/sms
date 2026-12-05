@@ -54,7 +54,15 @@ const QSPMatrix = () => {
     reportTool("QSPM", {
       metric: `QSPM favours "${ranked[0].name}" (${n2(ranked[0].totalScore)})`,
       headline: `Most attractive strategy: ${ranked[0].name} with TAS ${n2(ranked[0].totalScore)}${ranked[1] ? `, ahead of ${ranked[1].name} (${n2(ranked[1].totalScore)})` : ""}.`,
-      table: { title: "QSPM strategy ranking", columns: ["Rank", "Strategy", "Total attractiveness score"], rows: ranked.map((s, i) => [i + 1, s.name, n2(s.totalScore)]) },
+      highlights: ranked.map((s, i) => `#${i + 1} ${s.name}: TAS ${n2(s.totalScore)}`),
+      table: {
+        title: "QSPM: attractiveness score (AS) and weighted score (TAS) per factor",
+        columns: ["Factor", "Weight", ...strategies.flatMap((s) => [`${s.name} AS`, "TAS"])],
+        rows: [
+          ...factors.map((f, i) => [f.factor, n2(f.weight), ...strategies.flatMap((s) => [s.scores[i] ?? 0, n2(f.weight * (s.scores[i] ?? 0))])]),
+          ["Total", "", ...strategies.flatMap((s) => ["", n2(s.totalScore)])],
+        ],
+      },
     });
   }, [factors, strategies]);
 

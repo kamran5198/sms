@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { reportResult } from "@/lib/suite/store"
+import { SectionPdfButton, SectionStrip } from "@/components/suite/report-menu"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import AIRecommendations from "./ai-recommendations"
@@ -99,20 +100,47 @@ export default function ResultsAnalysis({
         ...f(matrixData.efe?.opportunities).sort((a, b) => b.weight * b.rating - a.weight * a.rating).slice(0, 2).map((x) => `Opportunity: ${x.name}`),
         ...f(matrixData.efe?.threats).sort((a, b) => b.weight * b.rating - a.weight * a.rating).slice(0, 2).map((x) => `Threat: ${x.name}`),
       ],
-      tables: [
-        { title: "IFE matrix", columns: ["Type", "Factor", "Weight", "Rating", "Weighted"], rows: [...f(matrixData.ife?.strengths).map((x) => ["Strength", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)]), ...f(matrixData.ife?.weaknesses).map((x) => ["Weakness", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)])] },
-        { title: "EFE matrix", columns: ["Type", "Factor", "Weight", "Rating", "Weighted"], rows: [...f(matrixData.efe?.opportunities).map((x) => ["Opportunity", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)]), ...f(matrixData.efe?.threats).map((x) => ["Threat", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)])] },
+      keepSections: ["ai"],
+      sections: [
+        {
+          id: "efe",
+          title: "EFE matrix: external factors",
+          headline: `EFE total weighted score ${efeScore.toFixed(2)} (${efeScore >= 2.5 ? "above" : "below"} the 2.50 midpoint).`,
+          metrics: [{ label: "EFE total weighted score", value: efeScore.toFixed(2) }],
+          tables: [{ title: "EFE matrix", columns: ["Type", "Factor", "Weight", "Rating", "Weighted"], rows: [...f(matrixData.efe?.opportunities).map((x) => ["Opportunity", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)]), ...f(matrixData.efe?.threats).map((x) => ["Threat", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)])] }],
+        },
+        {
+          id: "ife",
+          title: "IFE matrix: internal factors",
+          headline: `IFE total weighted score ${ifeScore.toFixed(2)} (${ifeScore >= 2.5 ? "above" : "below"} the 2.50 midpoint).`,
+          metrics: [{ label: "IFE total weighted score", value: ifeScore.toFixed(2) }],
+          tables: [{ title: "IFE matrix", columns: ["Type", "Factor", "Weight", "Rating", "Weighted"], rows: [...f(matrixData.ife?.strengths).map((x) => ["Strength", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)]), ...f(matrixData.ife?.weaknesses).map((x) => ["Weakness", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)])] }],
+        },
+        {
+          id: "cpm",
+          title: "Competitive Profile Matrix",
+          headline: ranked[0] ? `${ranked[0].name} leads with ${ranked[0].score.toFixed(2)}.` : "CPM not completed.",
+          metrics: ranked.map((r, i) => ({ label: `Rank ${i + 1}`, value: `${r.name} (${r.score.toFixed(2)})` })),
+          tables: [{
+            title: "CPM ratings",
+            columns: ["Critical success factor", "Weight", ...comps.map((c) => c.name)],
+            rows: [
+              ...(matrixData.cpm?.csfs ?? []).filter((c) => c.name?.trim()).map((c) => [c.name, c.weight, ...comps.map((co) => co.ratings[c.id] || 1)]),
+              ["Total weighted", "", ...comps.map((co) => (cpmScores[co.id] ?? 0).toFixed(2))],
+            ],
+          }],
+        },
       ],
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ifeScore, efeScore])
 
   const getScoreInterpretation = (score: number) => {
-    if (score >= 3.5) return { text: "Strong", color: "text-green-400", bgColor: "bg-green-900/20" }
-    if (score >= 3.0) return { text: "Above Average", color: "text-blue-400", bgColor: "bg-blue-900/20" }
-    if (score >= 2.5) return { text: "Average", color: "text-yellow-400", bgColor: "bg-yellow-900/20" }
-    if (score >= 2.0) return { text: "Below Average", color: "text-orange-400", bgColor: "bg-orange-900/20" }
-    return { text: "Weak", color: "text-red-400", bgColor: "bg-red-900/20" }
+    if (score >= 3.5) return { text: "Strong", color: "text-emerald-600", bgColor: "bg-green-50" }
+    if (score >= 3.0) return { text: "Above Average", color: "text-primary", bgColor: "bg-blue-50" }
+    if (score >= 2.5) return { text: "Average", color: "text-amber-600", bgColor: "bg-yellow-50" }
+    if (score >= 2.0) return { text: "Below Average", color: "text-orange-600", bgColor: "bg-orange-50" }
+    return { text: "Weak", color: "text-red-600", bgColor: "bg-red-50" }
   }
 
   const getStrategicPosition = () => {
@@ -128,69 +156,69 @@ export default function ResultsAnalysis({
   return (
     <div className="space-y-6">
       <div>
-        <h2 className="text-2xl font-bold text-white mb-2">Strategic Analysis Results</h2>
-        <p className="text-slate-400">Comprehensive analysis of your strategic position</p>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Strategic Analysis Results</h2>
+        <p className="text-muted-foreground">Comprehensive analysis of your strategic position</p>
       </div>
 
       {/* Strategic Position */}
-      <Card className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border-blue-600/50 p-6">
-        <p className="text-slate-400 text-sm mb-2">Recommended Strategic Position</p>
-        <p className="text-2xl font-bold text-blue-300">{getStrategicPosition()}</p>
-        <p className="text-slate-400 text-xs mt-2">Based on your internal and external factor analysis</p>
+      <Card className="bg-gradient-to-r from-blue-900/30 to-purple-900/30 border-primary/40 p-6">
+        <p className="text-muted-foreground text-sm mb-2">Recommended Strategic Position</p>
+        <p className="text-2xl font-bold text-primary">{getStrategicPosition()}</p>
+        <p className="text-muted-foreground text-xs mt-2">Based on your internal and external factor analysis</p>
       </Card>
 
       {/* Score Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className={`border-2 p-6 ${getScoreInterpretation(efeScore).bgColor} border-green-600/50`}>
-          <p className="text-slate-400 text-sm mb-2">EFE Score</p>
+        <Card className={`border-2 p-6 ${getScoreInterpretation(efeScore).bgColor} border-green-200`}>
+          <p className="text-muted-foreground text-sm mb-2">EFE Score</p>
           <p className={`text-3xl font-bold ${getScoreInterpretation(efeScore).color}`}>{efeScore.toFixed(2)}</p>
-          <p className="text-slate-400 text-xs mt-2">{getScoreInterpretation(efeScore).text} External Position</p>
+          <p className="text-muted-foreground text-xs mt-2">{getScoreInterpretation(efeScore).text} External Position</p>
         </Card>
 
-        <Card className={`border-2 p-6 ${getScoreInterpretation(ifeScore).bgColor} border-blue-600/50`}>
-          <p className="text-slate-400 text-sm mb-2">IFE Score</p>
+        <Card className={`border-2 p-6 ${getScoreInterpretation(ifeScore).bgColor} border-primary/40`}>
+          <p className="text-muted-foreground text-sm mb-2">IFE Score</p>
           <p className={`text-3xl font-bold ${getScoreInterpretation(ifeScore).color}`}>{ifeScore.toFixed(2)}</p>
-          <p className="text-slate-400 text-xs mt-2">{getScoreInterpretation(ifeScore).text} Internal Position</p>
+          <p className="text-muted-foreground text-xs mt-2">{getScoreInterpretation(ifeScore).text} Internal Position</p>
         </Card>
 
-        <Card className="bg-purple-900/20 border-2 border-purple-600/50 p-6">
-          <p className="text-slate-400 text-sm mb-2">Competitive Position</p>
-          <p className="text-3xl font-bold text-purple-300">
+        <Card className="bg-purple-50 border-2 border-purple-200 p-6">
+          <p className="text-muted-foreground text-sm mb-2">Competitive Position</p>
+          <p className="text-3xl font-bold text-violet-700">
             {Object.values(cpmScores).length > 0 ? Math.max(...Object.values(cpmScores)).toFixed(2) : "0.00"}
           </p>
-          <p className="text-slate-400 text-xs mt-2">Best CPM Score</p>
+          <p className="text-muted-foreground text-xs mt-2">Best CPM Score</p>
         </Card>
       </div>
 
       {/* Detailed Results */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* EFE Details */}
-        <Card className="bg-slate-700/50 border-slate-600 p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">External Factors (EFE)</h3>
+        <Card className="bg-muted/60 border-border p-6">
+          <h3 className="text-lg font-semibold text-foreground mb-4">External Factors (EFE)</h3>
           <div className="space-y-3">
             <div>
-              <p className="text-slate-400 text-sm mb-2 font-semibold">Top Opportunities</p>
+              <p className="text-muted-foreground text-sm mb-2 font-semibold">Top Opportunities</p>
               <ul className="space-y-1">
                 {matrixData.efe?.opportunities
                   .sort((a, b) => b.weight * b.rating - a.weight * a.rating)
                   .slice(0, 3)
                   .map((opp) => (
-                    <li key={opp.id} className="text-slate-300 text-sm flex items-start gap-2">
-                      <span className="text-green-400 mt-0.5">✓</span>
+                    <li key={opp.id} className="text-foreground/80 text-sm flex items-start gap-2">
+                      <span className="text-emerald-600 mt-0.5">✓</span>
                       <span>{opp.name}</span>
                     </li>
                   ))}
               </ul>
             </div>
-            <div className="pt-3 border-t border-slate-600">
-              <p className="text-slate-400 text-sm mb-2 font-semibold">Top Threats</p>
+            <div className="pt-3 border-t border-border">
+              <p className="text-muted-foreground text-sm mb-2 font-semibold">Top Threats</p>
               <ul className="space-y-1">
                 {matrixData.efe?.threats
                   .sort((a, b) => b.weight * b.rating - a.weight * a.rating)
                   .slice(0, 3)
                   .map((threat) => (
-                    <li key={threat.id} className="text-slate-300 text-sm flex items-start gap-2">
-                      <span className="text-red-400 mt-0.5">⚠</span>
+                    <li key={threat.id} className="text-foreground/80 text-sm flex items-start gap-2">
+                      <span className="text-red-600 mt-0.5">⚠</span>
                       <span>{threat.name}</span>
                     </li>
                   ))}
@@ -200,32 +228,32 @@ export default function ResultsAnalysis({
         </Card>
 
         {/* IFE Details */}
-        <Card className="bg-slate-700/50 border-slate-600 p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Internal Factors (IFE)</h3>
+        <Card className="bg-muted/60 border-border p-6">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Internal Factors (IFE)</h3>
           <div className="space-y-3">
             <div>
-              <p className="text-slate-400 text-sm mb-2 font-semibold">Top Strengths</p>
+              <p className="text-muted-foreground text-sm mb-2 font-semibold">Top Strengths</p>
               <ul className="space-y-1">
                 {matrixData.ife?.strengths
                   .sort((a, b) => b.weight * b.rating - a.weight * a.rating)
                   .slice(0, 3)
                   .map((str) => (
-                    <li key={str.id} className="text-slate-300 text-sm flex items-start gap-2">
-                      <span className="text-blue-400 mt-0.5">★</span>
+                    <li key={str.id} className="text-foreground/80 text-sm flex items-start gap-2">
+                      <span className="text-primary mt-0.5">★</span>
                       <span>{str.name}</span>
                     </li>
                   ))}
               </ul>
             </div>
-            <div className="pt-3 border-t border-slate-600">
-              <p className="text-slate-400 text-sm mb-2 font-semibold">Top Weaknesses</p>
+            <div className="pt-3 border-t border-border">
+              <p className="text-muted-foreground text-sm mb-2 font-semibold">Top Weaknesses</p>
               <ul className="space-y-1">
                 {matrixData.ife?.weaknesses
                   .sort((a, b) => b.weight * b.rating - a.weight * a.rating)
                   .slice(0, 3)
                   .map((weak) => (
-                    <li key={weak.id} className="text-slate-300 text-sm flex items-start gap-2">
-                      <span className="text-orange-400 mt-0.5">✕</span>
+                    <li key={weak.id} className="text-foreground/80 text-sm flex items-start gap-2">
+                      <span className="text-orange-600 mt-0.5">✕</span>
                       <span>{weak.name}</span>
                     </li>
                   ))}
@@ -237,8 +265,8 @@ export default function ResultsAnalysis({
 
       {/* CPM Comparison */}
       {matrixData.cpm && (
-        <Card className="bg-slate-700/50 border-slate-600 p-6">
-          <h3 className="text-lg font-semibold text-white mb-4">Competitive Position (CPM)</h3>
+        <Card className="bg-muted/60 border-border p-6">
+          <h3 className="text-lg font-semibold text-foreground mb-4">Competitive Position (CPM)</h3>
           <div className="space-y-3">
             {matrixData.cpm.companies.map((company, index) => {
               const score = cpmScores[company.id] || 0
@@ -247,10 +275,10 @@ export default function ResultsAnalysis({
               return (
                 <div key={company.id}>
                   <div className="flex justify-between items-center mb-2">
-                    <span className="text-slate-300 font-medium">{company.name}</span>
-                    <span className="text-blue-400 font-semibold">{score.toFixed(2)}</span>
+                    <span className="text-foreground/80 font-medium">{company.name}</span>
+                    <span className="text-primary font-semibold">{score.toFixed(2)}</span>
                   </div>
-                  <div className="w-full bg-slate-600 rounded-full h-2 overflow-hidden">
+                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
                     <div
                       className="bg-gradient-to-r from-blue-500 to-blue-400 h-full transition-all duration-300"
                       style={{ width: `${percentage}%` }}
@@ -263,11 +291,13 @@ export default function ResultsAnalysis({
         </Card>
       )}
 
+      <SectionStrip id="strategic-analysis" />
+
       {/* AI Recommendations */}
       {!showRecommendations ? (
         <Button
           onClick={() => setShowRecommendations(true)}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition-all hover:shadow-lg"
+          className="w-full bg-primary hover:bg-primary/90 text-white font-semibold py-3 rounded-lg transition-all hover:shadow-lg"
         >
           Get AI-Powered Strategic Recommendations
         </Button>
