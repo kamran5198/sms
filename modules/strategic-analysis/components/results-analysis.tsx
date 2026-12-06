@@ -6,6 +6,7 @@ import { SectionPdfButton, SectionStrip } from "@/components/suite/report-menu"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import AIRecommendations from "./ai-recommendations"
+import { buildSection } from "../lib/sections"
 
 interface UserProfile {
   username: string
@@ -101,36 +102,7 @@ export default function ResultsAnalysis({
         ...f(matrixData.efe?.threats).sort((a, b) => b.weight * b.rating - a.weight * a.rating).slice(0, 2).map((x) => `Threat: ${x.name}`),
       ],
       keepSections: ["ai"],
-      sections: [
-        {
-          id: "efe",
-          title: "EFE matrix: external factors",
-          headline: `EFE total weighted score ${efeScore.toFixed(2)} (${efeScore >= 2.5 ? "above" : "below"} the 2.50 midpoint).`,
-          metrics: [{ label: "EFE total weighted score", value: efeScore.toFixed(2) }],
-          tables: [{ title: "EFE matrix", columns: ["Type", "Factor", "Weight", "Rating", "Weighted"], rows: [...f(matrixData.efe?.opportunities).map((x) => ["Opportunity", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)]), ...f(matrixData.efe?.threats).map((x) => ["Threat", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)])] }],
-        },
-        {
-          id: "ife",
-          title: "IFE matrix: internal factors",
-          headline: `IFE total weighted score ${ifeScore.toFixed(2)} (${ifeScore >= 2.5 ? "above" : "below"} the 2.50 midpoint).`,
-          metrics: [{ label: "IFE total weighted score", value: ifeScore.toFixed(2) }],
-          tables: [{ title: "IFE matrix", columns: ["Type", "Factor", "Weight", "Rating", "Weighted"], rows: [...f(matrixData.ife?.strengths).map((x) => ["Strength", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)]), ...f(matrixData.ife?.weaknesses).map((x) => ["Weakness", x.name, x.weight, x.rating, (x.weight * x.rating).toFixed(2)])] }],
-        },
-        {
-          id: "cpm",
-          title: "Competitive Profile Matrix",
-          headline: ranked[0] ? `${ranked[0].name} leads with ${ranked[0].score.toFixed(2)}.` : "CPM not completed.",
-          metrics: ranked.map((r, i) => ({ label: `Rank ${i + 1}`, value: `${r.name} (${r.score.toFixed(2)})` })),
-          tables: [{
-            title: "CPM ratings",
-            columns: ["Critical success factor", "Weight", ...comps.map((c) => c.name)],
-            rows: [
-              ...(matrixData.cpm?.csfs ?? []).filter((c) => c.name?.trim()).map((c) => [c.name, c.weight, ...comps.map((co) => co.ratings[c.id] || 1)]),
-              ["Total weighted", "", ...comps.map((co) => (cpmScores[co.id] ?? 0).toFixed(2))],
-            ],
-          }],
-        },
-      ],
+      sections: (["efe", "ife", "cpm"] as const).map((k) => buildSection(k, matrixData as any, userProfile.companyName)).filter((x): x is NonNullable<typeof x> => !!x),
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ifeScore, efeScore])

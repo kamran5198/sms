@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import MatrixTable from "../matrix-table"
@@ -26,8 +26,8 @@ const caseSeed = (): any => {
   }
 }
 
-export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) => void }) {
-  const [strengths, setStrengths] = useState<Factor[]>(() => caseSeed()?.ife?.strengths ?? [
+export default function IFEMatrix({ onComplete, initial, onChange, nextLabel }: { onComplete: (data: IFEData) => void; initial?: IFEData; onChange?: (data: IFEData) => void; nextLabel?: string }) {
+  const [strengths, setStrengths] = useState<Factor[]>(() => initial?.strengths ?? caseSeed()?.ife?.strengths ?? [
     { id: "str-0", name: "Strong brand reputation", weight: 0.15, rating: 4 },
     { id: "str-1", name: "Skilled workforce", weight: 0.12, rating: 3 },
     { id: "str-2", name: "Advanced technology", weight: 0.1, rating: 3 },
@@ -35,7 +35,7 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
     { id: "str-4", name: "", weight: 0, rating: 1 },
   ])
 
-  const [weaknesses, setWeaknesses] = useState<Factor[]>(() => caseSeed()?.ife?.weaknesses ?? [
+  const [weaknesses, setWeaknesses] = useState<Factor[]>(() => initial?.weaknesses ?? caseSeed()?.ife?.weaknesses ?? [
     { id: "weak-0", name: "Limited market reach", weight: 0.18, rating: 2 },
     { id: "weak-1", name: "High operational costs", weight: 0.15, rating: 2 },
     { id: "weak-2", name: "Outdated infrastructure", weight: 0.12, rating: 1 },
@@ -44,6 +44,11 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
   ])
 
   const [errors, setErrors] = useState<string[]>([])
+
+  useEffect(() => {
+    onChange?.({ strengths, weaknesses })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [strengths, weaknesses])
 
   const updateFactor = (type: "strengths" | "weaknesses", id: string, field: string, value: any) => {
     const setter = type === "strengths" ? setStrengths : setWeaknesses
@@ -218,7 +223,7 @@ export default function IFEMatrix({ onComplete }: { onComplete: (data: IFEData) 
             : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >
-        {isWeightValid ? "Continue to CPM Matrix ✓" : "Fill all weights to continue (Total must = 1.0)"}
+        {isWeightValid ? (nextLabel ?? "Save and continue ✓") : "Fill all weights to continue (Total must = 1.0)"}
       </Button>
     </div>
   )

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { getSuiteState } from "@/lib/suite/store"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -31,9 +31,9 @@ const caseSeed = (): any => {
   }
 }
 
-export default function CPMMatrix({ onComplete }: { onComplete: (data: CPMData) => void }) {
+export default function CPMMatrix({ onComplete, initial, onChange, nextLabel }: { onComplete: (data: CPMData) => void; initial?: CPMData; onChange?: (data: CPMData) => void; nextLabel?: string }) {
   const [csfs, setCSFs] = useState<CSF[]>(() =>
-    caseSeed()?.cpm?.csfs ?? Array(8)
+    initial?.csfs ?? caseSeed()?.cpm?.csfs ?? Array(8)
       .fill(null)
       .map((_, i) => ({
         id: `csf-${i}`,
@@ -42,13 +42,18 @@ export default function CPMMatrix({ onComplete }: { onComplete: (data: CPMData) 
       })),
   )
 
-  const [companies, setCompanies] = useState<Company[]>(() => caseSeed()?.cpm?.companies ?? [
+  const [companies, setCompanies] = useState<Company[]>(() => initial?.companies ?? caseSeed()?.cpm?.companies ?? [
     { id: "comp-0", name: getSuiteState().participant?.organisation || "Your Company", ratings: {} },
     { id: "comp-1", name: "Competitor 1", ratings: {} },
     { id: "comp-2", name: "Competitor 2", ratings: {} },
   ])
 
   const [errors, setErrors] = useState<string[]>([])
+
+  useEffect(() => {
+    onChange?.({ csfs, companies })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [csfs, companies])
 
   const updateCSF = (id: string, field: string, value: any) => {
     setCSFs(csfs.map((csf) => (csf.id === id ? { ...csf, [field]: value } : csf)))
@@ -313,7 +318,7 @@ export default function CPMMatrix({ onComplete }: { onComplete: (data: CPMData) 
             : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >
-        View Analysis & Recommendations
+        {nextLabel ?? "Save and view results"}
       </Button>
     </div>
   )

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
 import MatrixTable from "../matrix-table"
@@ -26,8 +26,8 @@ const caseSeed = (): any => {
   }
 }
 
-export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) => void }) {
-  const [opportunities, setOpportunities] = useState<Factor[]>(() => caseSeed()?.efe?.opportunities ?? [
+export default function EFEMatrix({ onComplete, initial, onChange, nextLabel }: { onComplete: (data: EFEData) => void; initial?: EFEData; onChange?: (data: EFEData) => void; nextLabel?: string }) {
+  const [opportunities, setOpportunities] = useState<Factor[]>(() => initial?.opportunities ?? caseSeed()?.efe?.opportunities ?? [
     { id: "opp-0", name: "Growing market demand", weight: 0.15, rating: 4 },
     { id: "opp-1", name: "New technology adoption", weight: 0.12, rating: 3 },
     { id: "opp-2", name: "Strategic partnerships", weight: 0.1, rating: 3 },
@@ -35,7 +35,7 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
     { id: "opp-4", name: "", weight: 0, rating: 1 },
   ])
 
-  const [threats, setThreats] = useState<Factor[]>(() => caseSeed()?.efe?.threats ?? [
+  const [threats, setThreats] = useState<Factor[]>(() => initial?.threats ?? caseSeed()?.efe?.threats ?? [
     { id: "threat-0", name: "Increased competition", weight: 0.2, rating: 2 },
     { id: "threat-1", name: "Regulatory changes", weight: 0.15, rating: 2 },
     { id: "threat-2", name: "Economic downturn", weight: 0.12, rating: 1 },
@@ -44,6 +44,11 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
   ])
 
   const [errors, setErrors] = useState<string[]>([])
+
+  useEffect(() => {
+    onChange?.({ opportunities, threats })
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [opportunities, threats])
 
   const updateFactor = (type: "opportunities" | "threats", id: string, field: string, value: any) => {
     const setter = type === "opportunities" ? setOpportunities : setThreats
@@ -218,7 +223,7 @@ export default function EFEMatrix({ onComplete }: { onComplete: (data: EFEData) 
             : "bg-muted text-muted-foreground cursor-not-allowed"
         }`}
       >
-        {isWeightValid ? "Continue to IFE Matrix ✓" : "Fill all weights to continue (Total must = 1.0)"}
+        {isWeightValid ? (nextLabel ?? "Save and continue ✓") : "Fill all weights to continue (Total must = 1.0)"}
       </Button>
     </div>
   )
